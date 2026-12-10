@@ -5,7 +5,7 @@ explicit `__all__` contracts. Re-running on an unchanged tree
 yields byte-identical output; `tests/test_api_inventory.py` enforces
 that this document never drifts from the code.
 
-**Modules:** 470 · **public names:** 2784
+**Modules:** 474 · **public names:** 2801
 
 ## API stability policy
 
@@ -4215,6 +4215,43 @@ that this document never drifts from the code.
 |---|---|---|
 | `DecisionRecord` | class | `(request_hash: 'str', spec: 'dict[str, Any]', backend: 'str', model: 'str', model_version: 'str' = 'unknown', calibration_profile: 'str' = 'none', value: 'Any' = None, probability: 'float' = 0.0, policy_threshold: 'float' = 0.0, accepted: 'bool' = True, fallback_used: 'bool' = False, fallback_trace: 'list[str]' = <factory>, latency_ms: 'float' = 0.0, timestamp: 'float' = <factory>, metadata: 'dict[str, Any]' = <factory>, prev_hash: 'str' = '', record_hash: 'str' = '') -> None` |
 | `ProvenanceStore` | class | `(max_records: 'int | None' = None)` |
+
+### `hugrgate.rag`
+
+| Name | Kind | Signature / value |
+|---|---|---|
+| `BifrostProvider` | class | `(config: 'RagConfig', *, client: 'httpx.Client | None' = None) -> 'None'` |
+| `ChunkText` | class | `(chunk_id: 'int', doc_id: 'int', title: 'str', source_path: 'str', text: 'str', chunk_index: 'int' = 0, content_type: 'str' = '') -> None` |
+| `EvidenceHit` | class | `(doc_id: 'int', chunk_id: 'int', title: 'str', source_path: 'str', score: 'float', snippet: 'str') -> None` |
+| `EvidenceResult` | class | `(query: 'str', hits: 'tuple[EvidenceHit, ...]', search_mode: 'str', degraded: 'bool', connection: 'str', from_cache: 'bool' = False, latency_ms: 'float' = 0.0) -> None` |
+| `KnowledgeBaseStats` | class | `(documents: 'int', chunks: 'int') -> None` |
+| `KnowledgeProvider` | class | `(*args, **kwargs)` |
+| `RagConfig` | class | `(base_url: 'str', read_token: 'str', connection: 'str' = 'standard', min_score: 'float | None' = None, timeout_s: 'float' = 5.0, default_k: 'int' = 3, cache_ttl_s: 'float' = 60.0, cache_max_entries: 'int' = 256) -> None` |
+| `load_rag_config` | function | `(env: 'Mapping[str, str] | None' = None, *, env_file: 'str | Path | None' = None) -> 'RagConfig | None'` |
+
+### `hugrgate.rag.base`
+
+| Name | Kind | Signature / value |
+|---|---|---|
+| `ChunkText` | class | `(chunk_id: 'int', doc_id: 'int', title: 'str', source_path: 'str', text: 'str', chunk_index: 'int' = 0, content_type: 'str' = '') -> None` |
+| `EvidenceHit` | class | `(doc_id: 'int', chunk_id: 'int', title: 'str', source_path: 'str', score: 'float', snippet: 'str') -> None` |
+| `EvidenceResult` | class | `(query: 'str', hits: 'tuple[EvidenceHit, ...]', search_mode: 'str', degraded: 'bool', connection: 'str', from_cache: 'bool' = False, latency_ms: 'float' = 0.0) -> None` |
+| `KnowledgeBaseStats` | class | `(documents: 'int', chunks: 'int') -> None` |
+| `KnowledgeProvider` | class | `(*args, **kwargs)` |
+
+### `hugrgate.rag.bifrost`
+
+| Name | Kind | Signature / value |
+|---|---|---|
+| `BifrostProvider` | class | `(config: 'RagConfig', *, client: 'httpx.Client | None' = None) -> 'None'` |
+
+### `hugrgate.rag.config`
+
+| Name | Kind | Signature / value |
+|---|---|---|
+| `RagConfig` | class | `(base_url: 'str', read_token: 'str', connection: 'str' = 'standard', min_score: 'float | None' = None, timeout_s: 'float' = 5.0, default_k: 'int' = 3, cache_ttl_s: 'float' = 60.0, cache_max_entries: 'int' = 256) -> None` |
+| `load_rag_config` | function | `(env: 'Mapping[str, str] | None' = None, *, env_file: 'str | Path | None' = None) -> 'RagConfig | None'` |
+| `parse_env_file` | function | `(path: 'str | Path') -> 'dict[str, str]'` |
 
 ### `hugrgate.result`
 

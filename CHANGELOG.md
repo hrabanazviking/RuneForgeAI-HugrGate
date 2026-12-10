@@ -1,5 +1,29 @@
 # Changelog — HugrGate
 
+## Unreleased — 2026-12-10: hugrgate.rag — read-only RAG access to Bifröst
+
+New subpackage `hugrgate/rag/`: a small read-only provider contract
+(`KnowledgeProvider` — overview, search, fetch one chunk; no write verb
+exists in the interface) with Bifröst, the Second Brain, as its first
+provider. `BifrostProvider` speaks both connection kinds, chosen by
+configuration (`SECOND_BRAIN_CONNECTION`): `standard` (`/api/search`
+with `/api/chunk/<id>` hydration) and `gate` (`/api/gate/evidence`
+first pass, deep-fetch on demand). Speed is structural: one persistent
+httpx client, small default k, tight timeouts, a bounded TTL cache
+whose hits report `from_cache`; provenance (doc id, chunk id, title,
+source path, score) and the base's `search_mode`/`degraded` flags ride
+on every result; hits below `SECOND_BRAIN_RAG_MIN_SCORE` are dropped.
+Configuration comes only from the environment or
+`~/.config/hugrgate/second-brain.env` (the repo ships a placeholder
+template, `hugrgate/rag/second-brain.env.template`); an unconfigured
+source loads as `None` and is reported, never fabricated, and
+`RagConfig`'s repr redacts the token. Proven live from purpleraider
+against the real Bifröst over the standard connection (the gate
+endpoint was not yet deployed): the three safety-corpus documents
+surface as top hits (docs 7971, 7973, 7976), cold search ≈265–346 ms,
+cached repeat ≈0 ms. Tests: `tests/test_rag_bifrost.py` (real HTTP
+against an in-process server speaking both wire shapes).
+
 ## Unreleased — 2026-12-10: The safety corpus, shipped as data
 
 The three writings of 2026-12-09 now ship inside the package as data
