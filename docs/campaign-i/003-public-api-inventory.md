@@ -5,7 +5,7 @@ explicit `__all__` contracts. Re-running on an unchanged tree
 yields byte-identical output; `tests/test_api_inventory.py` enforces
 that this document never drifts from the code.
 
-**Modules:** 468 · **public names:** 2766
+**Modules:** 469 · **public names:** 2773
 
 ## API stability policy
 
@@ -26,6 +26,8 @@ that this document never drifts from the code.
 | `BackendRegistry` | class | `()` |
 | `BackendUnavailable` | class | `(message: 'str' = '', **details: 'Any')` |
 | `CalibrationError` | class | `(message: 'str' = '', **details: 'Any')` |
+| `ClaimAssessment` | class | `(claim: 'str', questions: 'tuple[ClaimQuestion, ...]') -> None` |
+| `ClaimQuestion` | class | `(key: 'str', question: 'str', answer: 'str | None' = None) -> None` |
 | `DecisionPolicy` | class | `(minimum_probability: 'float' = 0.0, maximum_latency_ms: 'float | None' = None, remote_inference: 'bool' = False, allowed_backends: 'list[str] | None' = None, preferred_backends: 'list[str] | None' = None, fallback_behavior: 'str' = 'abstain', privacy_class: 'str' = 'standard', max_cost: 'float | None' = None, review_band: 'tuple | None' = None) -> None` |
 | `DecisionResult` | class | `(value: 'Any | None', probability: 'float', distribution: 'dict[str, float]' = <factory>, uncertainty: 'float' = 0.0, accepted: 'bool' = True, backend: 'str' = 'unknown', model: 'str' = 'unknown', latency_ms: 'float' = 0.0, calibration_profile: 'str' = 'none', fallback_used: 'bool' = False, metadata: 'dict[str, Any]' = <factory>) -> None` |
 | `DecisionSpec` | class | `(type: 'str', options: 'list[str] | None' = None, statement: 'str | None' = None, levels: 'list[str] | None' = None, minimum: 'float | None' = None, maximum: 'float | None' = None, labels: 'list[str] | None' = None, metadata: 'dict[str, Any]' = <factory>) -> None` |
@@ -37,6 +39,7 @@ that this document never drifts from the code.
 | `QueueFull` | class | `(message: 'str' = '', **details: 'Any')` |
 | `SpecError` | class | `(message: 'str' = '', **details: 'Any')` |
 | `TimeoutError` | class | `(message: 'str' = '', **details: 'Any')` |
+| `put_claim_through_the_test` | function | `(claim: 'str | None', *, who: 'str | None' = None, harm: 'str | None' = None, mechanism: 'str | None' = None, likelihood_severity: 'str | None' = None) -> 'ClaimAssessment'` |
 
 ### `hugrgate.abstain`
 
@@ -1401,6 +1404,15 @@ that this document never drifts from the code.
 | `OPEN` | constant | `'open'` |
 | `CircuitBreaker` | class | `(name: 'str', failure_threshold: 'int' = 5, reset_timeout_s: 'float' = 30.0, half_open_max_probes: 'int' = 1, clock: 'Callable[[], float]' = <built-in function monotonic>)` |
 | `CircuitRegistry` | class | `(failure_threshold: 'int' = 5, reset_timeout_s: 'float' = 30.0, half_open_max_probes: 'int' = 1, clock: 'Callable[[], float]' = <built-in function monotonic>)` |
+
+### `hugrgate.claimtest`
+
+| Name | Kind | Signature / value |
+|---|---|---|
+| `CLAIM_QUESTIONS` | constant | `(('who', 'Who is harmed?'), ('harm', 'What is the harm — inj` |
+| `ClaimAssessment` | class | `(claim: 'str', questions: 'tuple[ClaimQuestion, ...]') -> None` |
+| `ClaimQuestion` | class | `(key: 'str', question: 'str', answer: 'str | None' = None) -> None` |
+| `put_claim_through_the_test` | function | `(claim: 'str | None', *, who: 'str | None' = None, harm: 'str | None' = None, mechanism: 'str | None' = None, likelihood_severity: 'str | None' = None) -> 'ClaimAssessment'` |
 
 ### `hugrgate.cli`
 

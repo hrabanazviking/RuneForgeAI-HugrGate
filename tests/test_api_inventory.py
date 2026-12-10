@@ -30,6 +30,7 @@ PACKAGE_API_SNAPSHOT = frozenset({
     "HugrGateError", "SpecError", "PolicyError", "BackendError",
     "BackendUnavailable", "CalibrationError", "TimeoutError",
     "PrivacyViolation", "QueueFull", "Abstention", "GGUFError",
+    "ClaimAssessment", "ClaimQuestion", "put_claim_through_the_test",
 })
 
 

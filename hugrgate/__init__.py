@@ -5,6 +5,11 @@ Generative only where necessary.
 """
 
 from hugrgate.backend import Backend, BackendRegistry
+from hugrgate.claimtest import (
+    ClaimAssessment,
+    ClaimQuestion,
+    put_claim_through_the_test,
+)
 from hugrgate.core import HugrGate
 from hugrgate.errors import (
     Abstention,
@@ -31,6 +36,8 @@ __all__ = [
     "BackendRegistry",
     "BackendUnavailable",
     "CalibrationError",
+    "ClaimAssessment",
+    "ClaimQuestion",
     "DecisionPolicy",
     "DecisionResult",
     "DecisionSpec",
@@ -42,4 +49,5 @@ __all__ = [
     "QueueFull",
     "SpecError",
     "TimeoutError",
+    "put_claim_through_the_test",
 ]

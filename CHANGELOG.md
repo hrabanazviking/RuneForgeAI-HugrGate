@@ -1,5 +1,21 @@
 # Changelog — HugrGate
 
+## Unreleased — 2026-12-10: ClaimTest, the four questions
+
+New module `hugrgate/claimtest.py`: `put_claim_through_the_test()` puts a
+claim that something is "unsafe" through the four questions of Volmarr's
+essay "What Safe Truly Means" (2026-12-09) — who is harmed; what the harm
+is (injury, damage, or loss of what); by what mechanism it occurs; how
+likely and how severe, on evidence. It returns a `ClaimAssessment` with a
+per-question `ClaimQuestion` breakdown: a claim that answers all four is a
+safety claim; anything less is named as not a safety claim, with the
+unanswered questions listed and the essay's plain statement of what such a
+claim is. Deterministic and structural — the presence of answers is
+checked, never their truth. `ClaimAssessment`, `ClaimQuestion`, and
+`put_claim_through_the_test` are exported from the package root; the API
+snapshot and inventory doc were updated in step. Tests:
+`tests/test_claimtest.py`.
+
 ## Unreleased — Dusk-forge 2026-10-10: Sif's Loom, night-weft (slices 6–20 of 20)
 
 Post-Gjallarbrú coherence weave, remaining fifteen slices plus five new dusk
