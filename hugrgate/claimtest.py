@@ -27,6 +27,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
+from hugrgate.corpus import (
+    classical_definitions,
+    four_questions,
+    honest_word_table,
+    not_a_safety_claim_note,
+)
+
 __all__ = [
     "CLAIM_QUESTIONS",
     "ClaimAssessment",
@@ -36,20 +43,14 @@ __all__ = [
 
 
 #: The four questions, in the essay's order: (key, question text).
-CLAIM_QUESTIONS: tuple[tuple[str, str], ...] = (
-    ("who", "Who is harmed?"),
-    ("harm", "What is the harm — injury, damage, or loss of what?"),
-    ("mechanism", "By what mechanism does it occur?"),
-    ("likelihood_severity", "How likely, and how severe, on evidence?"),
-)
+#: The texts are read from the shipped essay itself
+#: (:func:`hugrgate.corpus.four_questions`) — they are not restated
+#: here, so this feature can never drift from the writing it serves.
+CLAIM_QUESTIONS: tuple[tuple[str, str], ...] = four_questions()
 
-#: What a claim is, when it cannot answer the four questions (essay §6).
-_NOT_A_SAFETY_CLAIM_NOTE = (
-    "A claim that cannot answer the four questions is something else "
-    "— a policy, a preference, a fear, a bid for control — wearing "
-    "safety's armor. It should be called by its own name and argued "
-    "on its own merits."
-)
+#: What a claim is, when it cannot answer the four questions — the
+#: essay's own words (its §6), read from the shipped corpus.
+_NOT_A_SAFETY_CLAIM_NOTE = not_a_safety_claim_note()
 
 
 def _substantive(text: str | None) -> str | None:
@@ -131,12 +132,17 @@ class ClaimAssessment:
             "verdict": self.verdict,
         }
 
-    def render(self) -> str:
+    def render(self, *, with_reference: bool = False) -> str:
         """Render the assessment as plain text.
 
         The claim, the four questions with the answers they were
         given, and the verdict. A claim that fails the test is told
         plainly what it is, with its unanswered questions named.
+
+        With ``with_reference``, a failing assessment also points at
+        the reference material, drawn from the shipped corpus: the
+        classical definitions of "safe" and the essay's table of
+        honest words — what to say instead of "unsafe".
         """
         lines = [
             f'Claim: "{self.claim}"' if self.claim
@@ -155,6 +161,15 @@ class ClaimAssessment:
             if missing:
                 lines.append(f"Unanswered: {missing}")
             lines.append(_NOT_A_SAFETY_CLAIM_NOTE)
+        if with_reference and not self.is_safety_claim:
+            lines.append("")
+            lines.append("Reference — the classical definition:")
+            for d in classical_definitions():
+                lines.append(f"  {d.source}: {d.text}")
+            lines.append('Reference — the honest words '
+                         '(say this, not "unsafe"):')
+            for situation, word in honest_word_table():
+                lines.append(f"  {situation} — {word}")
         return "\n".join(lines)
 
 

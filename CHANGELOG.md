@@ -1,5 +1,22 @@
 # Changelog — HugrGate
 
+## Unreleased — 2026-12-10: The safety corpus, shipped as data
+
+The three writings of 2026-12-09 now ship inside the package as data
+(`hugrgate/data/safety_corpus/`, byte-identical to their sources):
+"What Safe Truly Means", "Safety, Misused", and "Ten Developer Terms,
+Defined in Detail". New module `hugrgate/corpus.py`:
+`load_safety_corpus()` returns the documents parsed into sections, and
+its extractors read the canonical reference material out of the
+definition essay itself — the four questions, the classical definitions
+(Johnson 1755, Webster 1828), the twelve abuse forms with their honest
+words, and the honest-word table. ClaimTest now runs on the corpus:
+`CLAIM_QUESTIONS` and the failing verdict's note are the essay's own
+texts, and `ClaimAssessment.render(with_reference=True)` appends the
+classical definitions and the honest-word table for a failing claim.
+Tests: `tests/test_corpus.py` (source hashes pinned) plus corpus-source
+tests in `tests/test_claimtest.py`.
+
 ## Unreleased — 2026-12-10: ClaimTest, the four questions
 
 New module `hugrgate/claimtest.py`: `put_claim_through_the_test()` puts a

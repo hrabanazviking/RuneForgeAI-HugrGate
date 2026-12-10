@@ -129,3 +129,21 @@ def test_package_level_exports():
     assert hugrgate.put_claim_through_the_test is put_claim_through_the_test
     assert hugrgate.ClaimAssessment is ClaimAssessment
     assert hugrgate.ClaimQuestion is ClaimQuestion
+
+
+# --- the corpus is the source ---------------------------------------------------
+
+def test_claim_questions_come_from_the_corpus():
+    from hugrgate.corpus import four_questions
+    assert CLAIM_QUESTIONS == four_questions()
+
+
+def test_render_with_reference_draws_on_the_corpus():
+    a = put_claim_through_the_test("This is unsafe.")
+    plain = a.render()
+    rich = a.render(with_reference=True)
+    assert "Reference —" not in plain
+    assert "Reference — the classical definition:" in rich
+    assert "Free from danger" in rich  # Johnson, from the corpus
+    assert "offensive, insulting" in rich  # the honest-word table
+    assert "Verdict: not a safety claim as it stands" in rich

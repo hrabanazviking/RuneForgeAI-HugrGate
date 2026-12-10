@@ -5,7 +5,7 @@ explicit `__all__` contracts. Re-running on an unchanged tree
 yields byte-identical output; `tests/test_api_inventory.py` enforces
 that this document never drifts from the code.
 
-**Modules:** 469 · **public names:** 2773
+**Modules:** 470 · **public names:** 2784
 
 ## API stability policy
 
@@ -902,28 +902,28 @@ that this document never drifts from the code.
 | `PlattCalibrator` | class | `(max_iter: 'int' = 100, tol: 'float' = 1e-10)` |
 | `SlidingWindowCalibrator` | class | `(factory: 'Callable[[], Calibrator]', window_size: 'int' = 500, refit_every: 'int' = 50, min_samples: 'int' = 20)` |
 | `TemperatureCalibrator` | class | `(max_iter: 'int' = 100, tol: 'float' = 1e-10)` |
-| `adversarial` | constant | `<module 'hugrgate.calibration.adversarial' from '/home/hatch` |
-| `aleatoric` | constant | `<module 'hugrgate.calibration.aleatoric' from '/home/hatch/w` |
-| `autoselect` | constant | `<module 'hugrgate.calibration.autoselect' from '/home/hatch/` |
-| `bench` | constant | `<module 'hugrgate.calibration.bench' from '/home/hatch/works` |
-| `conformal` | constant | `<module 'hugrgate.calibration.conformal' from '/home/hatch/w` |
+| `adversarial` | constant | `<module 'hugrgate.calibration.adversarial' from '/home/volma` |
+| `aleatoric` | constant | `<module 'hugrgate.calibration.aleatoric' from '/home/volmarr` |
+| `autoselect` | constant | `<module 'hugrgate.calibration.autoselect' from '/home/volmar` |
+| `bench` | constant | `<module 'hugrgate.calibration.bench' from '/home/volmarr/hug` |
+| `conformal` | constant | `<module 'hugrgate.calibration.conformal' from '/home/volmarr` |
 | `conformal_regression` | constant | `<module 'hugrgate.calibration.conformal_regression' from '/h` |
-| `coverage` | constant | `<module 'hugrgate.calibration.coverage' from '/home/hatch/wo` |
-| `decomposition` | constant | `<module 'hugrgate.calibration.decomposition' from '/home/hat` |
-| `drift` | constant | `<module 'hugrgate.calibration.drift' from '/home/hatch/works` |
-| `epistemic` | constant | `<module 'hugrgate.calibration.epistemic' from '/home/hatch/w` |
-| `group` | constant | `<module 'hugrgate.calibration.group' from '/home/hatch/works` |
-| `imbalance` | constant | `<module 'hugrgate.calibration.imbalance' from '/home/hatch/w` |
-| `metrics` | constant | `<module 'hugrgate.calibration.metrics' from '/home/hatch/wor` |
-| `perclass` | constant | `<module 'hugrgate.calibration.perclass' from '/home/hatch/wo` |
-| `pipeline` | constant | `<module 'hugrgate.calibration.pipeline' from '/home/hatch/wo` |
-| `profiles` | constant | `<module 'hugrgate.calibration.profiles' from '/home/hatch/wo` |
-| `registry` | constant | `<module 'hugrgate.calibration.registry' from '/home/hatch/wo` |
-| `risk_coverage` | constant | `<module 'hugrgate.calibration.risk_coverage' from '/home/hat` |
-| `selective` | constant | `<module 'hugrgate.calibration.selective' from '/home/hatch/w` |
-| `sets` | constant | `<module 'hugrgate.calibration.sets' from '/home/hatch/worksp` |
-| `shift` | constant | `<module 'hugrgate.calibration.shift' from '/home/hatch/works` |
-| `viz` | constant | `<module 'hugrgate.calibration.viz' from '/home/hatch/workspa` |
+| `coverage` | constant | `<module 'hugrgate.calibration.coverage' from '/home/volmarr/` |
+| `decomposition` | constant | `<module 'hugrgate.calibration.decomposition' from '/home/vol` |
+| `drift` | constant | `<module 'hugrgate.calibration.drift' from '/home/volmarr/hug` |
+| `epistemic` | constant | `<module 'hugrgate.calibration.epistemic' from '/home/volmarr` |
+| `group` | constant | `<module 'hugrgate.calibration.group' from '/home/volmarr/hug` |
+| `imbalance` | constant | `<module 'hugrgate.calibration.imbalance' from '/home/volmarr` |
+| `metrics` | constant | `<module 'hugrgate.calibration.metrics' from '/home/volmarr/h` |
+| `perclass` | constant | `<module 'hugrgate.calibration.perclass' from '/home/volmarr/` |
+| `pipeline` | constant | `<module 'hugrgate.calibration.pipeline' from '/home/volmarr/` |
+| `profiles` | constant | `<module 'hugrgate.calibration.profiles' from '/home/volmarr/` |
+| `registry` | constant | `<module 'hugrgate.calibration.registry' from '/home/volmarr/` |
+| `risk_coverage` | constant | `<module 'hugrgate.calibration.risk_coverage' from '/home/vol` |
+| `selective` | constant | `<module 'hugrgate.calibration.selective' from '/home/volmarr` |
+| `sets` | constant | `<module 'hugrgate.calibration.sets' from '/home/volmarr/hugr` |
+| `shift` | constant | `<module 'hugrgate.calibration.shift' from '/home/volmarr/hug` |
+| `viz` | constant | `<module 'hugrgate.calibration.viz' from '/home/volmarr/hugrg` |
 
 ### `hugrgate.calibration._base`
 
@@ -1199,7 +1199,7 @@ that this document never drifts from the code.
 | `CPUStarvationSimulator` | class | `(share: 'float' = 1.0)` |
 | `CacheCorruptor` | class | `(cache: 'DecisionCache')` |
 | `ChaosExperiment` | class | `(name: 'str', hypothesis: 'str', faults: 'tuple[Fault, ...]' = (), probes: 'tuple[SteadyStateProbe, ...]' = (), blast_radius: 'BlastRadius' = <factory>, seed: 'int | None' = None) -> None` |
-| `CrashOnlyHarness` | class | `(directory: 'str | Path', python: 'str' = '/home/hatch/workspace/RuneForgeAI-HugrGate/venv/bin/python') -> 'None'` |
+| `CrashOnlyHarness` | class | `(directory: 'str | Path', python: 'str' = '/usr/bin/python3') -> 'None'` |
 | `CrashReport` | class | `(pid: 'int', killed: 'bool', checkpoints_valid: 'int', recovered_counter: 'int | None', torn_tmp_files: 'int', duration_s: 'float') -> None` |
 | `DegradationPlan` | class | `(name: 'str', description: 'str', triggers: 'tuple[str, ...]', steps: 'tuple[DegradationStep, ...]' = <factory>) -> None` |
 | `DegradationPlanRegistry` | class | `() -> 'None'` |
@@ -1283,7 +1283,7 @@ that this document never drifts from the code.
 
 | Name | Kind | Signature / value |
 |---|---|---|
-| `CrashOnlyHarness` | class | `(directory: 'str | Path', python: 'str' = '/home/hatch/workspace/RuneForgeAI-HugrGate/venv/bin/python') -> 'None'` |
+| `CrashOnlyHarness` | class | `(directory: 'str | Path', python: 'str' = '/usr/bin/python3') -> 'None'` |
 | `CrashReport` | class | `(pid: 'int', killed: 'bool', checkpoints_valid: 'int', recovered_counter: 'int | None', torn_tmp_files: 'int', duration_s: 'float') -> None` |
 | `worker_main` | function | `(directory: 'str', count: 'int') -> 'int'` |
 
@@ -1809,33 +1809,33 @@ that this document never drifts from the code.
 | `SCHEMA_VERSION` | constant | `'2.0'` |
 | `SUPPORTED_SCHEMA_VERSIONS` | constant | `('2.0')` |
 | `DecisionContract` | class | `(contract_id: 'str', name: 'str' = '', description: 'str' = '', metadata: 'dict[str, Any]' = <factory>) -> None` |
-| `composite` | constant | `<module 'hugrgate.contracts.composite' from '/home/hatch/wor` |
-| `composition` | constant | `<module 'hugrgate.contracts.composition' from '/home/hatch/w` |
-| `conditional` | constant | `<module 'hugrgate.contracts.conditional' from '/home/hatch/w` |
-| `context` | constant | `<module 'hugrgate.contracts.context' from '/home/hatch/works` |
+| `composite` | constant | `<module 'hugrgate.contracts.composite' from '/home/volmarr/h` |
+| `composition` | constant | `<module 'hugrgate.contracts.composition' from '/home/volmarr` |
+| `conditional` | constant | `<module 'hugrgate.contracts.conditional' from '/home/volmarr` |
+| `context` | constant | `<module 'hugrgate.contracts.context' from '/home/volmarr/hug` |
 | `contract_from_dict` | function | `(d: 'Mapping[str, Any]') -> 'DecisionContract'` |
-| `cost` | constant | `<module 'hugrgate.contracts.cost' from '/home/hatch/workspac` |
-| `crossfield` | constant | `<module 'hugrgate.contracts.crossfield' from '/home/hatch/wo` |
-| `deadlines` | constant | `<module 'hugrgate.contracts.deadlines' from '/home/hatch/wor` |
-| `distributions` | constant | `<module 'hugrgate.contracts.distributions' from '/home/hatch` |
-| `explanations` | constant | `<module 'hugrgate.contracts.explanations' from '/home/hatch/` |
-| `features` | constant | `<module 'hugrgate.contracts.features' from '/home/hatch/work` |
-| `fuzz` | constant | `<module 'hugrgate.contracts.fuzz' from '/home/hatch/workspac` |
-| `hierarchy` | constant | `<module 'hugrgate.contracts.hierarchy' from '/home/hatch/wor` |
-| `inheritance` | constant | `<module 'hugrgate.contracts.inheritance' from '/home/hatch/w` |
+| `cost` | constant | `<module 'hugrgate.contracts.cost' from '/home/volmarr/hugrga` |
+| `crossfield` | constant | `<module 'hugrgate.contracts.crossfield' from '/home/volmarr/` |
+| `deadlines` | constant | `<module 'hugrgate.contracts.deadlines' from '/home/volmarr/h` |
+| `distributions` | constant | `<module 'hugrgate.contracts.distributions' from '/home/volma` |
+| `explanations` | constant | `<module 'hugrgate.contracts.explanations' from '/home/volmar` |
+| `features` | constant | `<module 'hugrgate.contracts.features' from '/home/volmarr/hu` |
+| `fuzz` | constant | `<module 'hugrgate.contracts.fuzz' from '/home/volmarr/hugrga` |
+| `hierarchy` | constant | `<module 'hugrgate.contracts.hierarchy' from '/home/volmarr/h` |
+| `inheritance` | constant | `<module 'hugrgate.contracts.inheritance' from '/home/volmarr` |
 | `is_supported_version` | function | `(version: 'object') -> 'bool'` |
-| `lint` | constant | `<module 'hugrgate.contracts.lint' from '/home/hatch/workspac` |
-| `migration` | constant | `<module 'hugrgate.contracts.migration' from '/home/hatch/wor` |
-| `multilabel` | constant | `<module 'hugrgate.contracts.multilabel' from '/home/hatch/wo` |
-| `negotiation` | constant | `<module 'hugrgate.contracts.negotiation' from '/home/hatch/w` |
-| `nested` | constant | `<module 'hugrgate.contracts.nested' from '/home/hatch/worksp` |
-| `ordinal` | constant | `<module 'hugrgate.contracts.ordinal' from '/home/hatch/works` |
+| `lint` | constant | `<module 'hugrgate.contracts.lint' from '/home/volmarr/hugrga` |
+| `migration` | constant | `<module 'hugrgate.contracts.migration' from '/home/volmarr/h` |
+| `multilabel` | constant | `<module 'hugrgate.contracts.multilabel' from '/home/volmarr/` |
+| `negotiation` | constant | `<module 'hugrgate.contracts.negotiation' from '/home/volmarr` |
+| `nested` | constant | `<module 'hugrgate.contracts.nested' from '/home/volmarr/hugr` |
+| `ordinal` | constant | `<module 'hugrgate.contracts.ordinal' from '/home/volmarr/hug` |
 | `register_kind` | function | `(cls: 'type[DecisionContract]') -> 'type[DecisionContract]'` |
-| `risk` | constant | `<module 'hugrgate.contracts.risk' from '/home/hatch/workspac` |
-| `schema` | constant | `<module 'hugrgate.contracts.schema' from '/home/hatch/worksp` |
-| `templates` | constant | `<module 'hugrgate.contracts.templates' from '/home/hatch/wor` |
-| `uncertainty` | constant | `<module 'hugrgate.contracts.uncertainty' from '/home/hatch/w` |
-| `utility` | constant | `<module 'hugrgate.contracts.utility' from '/home/hatch/works` |
+| `risk` | constant | `<module 'hugrgate.contracts.risk' from '/home/volmarr/hugrga` |
+| `schema` | constant | `<module 'hugrgate.contracts.schema' from '/home/volmarr/hugr` |
+| `templates` | constant | `<module 'hugrgate.contracts.templates' from '/home/volmarr/h` |
+| `uncertainty` | constant | `<module 'hugrgate.contracts.uncertainty' from '/home/volmarr` |
+| `utility` | constant | `<module 'hugrgate.contracts.utility' from '/home/volmarr/hug` |
 
 ### `hugrgate.contracts.composite`
 
@@ -2076,6 +2076,22 @@ that this document never drifts from the code.
 | Name | Kind | Signature / value |
 |---|---|---|
 | `HugrGate` | class | `(registry: 'BackendRegistry | None' = None)` |
+
+### `hugrgate.corpus`
+
+| Name | Kind | Signature / value |
+|---|---|---|
+| `AbuseForm` | class | `(name: 'str', honest_words: 'str') -> None` |
+| `ClassicalDefinition` | class | `(source: 'str', text: 'str') -> None` |
+| `CorpusDocument` | class | `(name: 'str', title: 'str', text: 'str', sections: 'tuple[CorpusSection, ...]') -> None` |
+| `CorpusSection` | class | `(heading: 'str', level: 'int', text: 'str') -> None` |
+| `abuse_catalogue` | function | `() -> 'tuple[AbuseForm, ...]'` |
+| `classical_definitions` | function | `() -> 'tuple[ClassicalDefinition, ...]'` |
+| `definition_essay` | function | `() -> 'CorpusDocument'` |
+| `four_questions` | function | `() -> 'tuple[tuple[str, str], ...]'` |
+| `honest_word_table` | function | `() -> 'tuple[tuple[str, str], ...]'` |
+| `load_safety_corpus` | method-descriptor | `() -> 'tuple[CorpusDocument, ...]'` |
+| `not_a_safety_claim_note` | function | `() -> 'str'` |
 
 ### `hugrgate.daemon`
 
@@ -3164,9 +3180,9 @@ that this document never drifts from the code.
 
 | Name | Kind | Signature / value |
 |---|---|---|
-| `DEFAULT_PYPROJECT` | constant | `PosixPath('/home/hatch/workspace/RuneForgeAI-HugrGate/pyproj` |
+| `DEFAULT_PYPROJECT` | constant | `PosixPath('/home/volmarr/hugrgate-claimtest/pyproject.toml')` |
 | `DEPRECATED_PATTERNS` | constant | `(('\\byaml\\.load\\s*\\(', 'yaml.load() without Loader (use ` |
-| `REPO_ROOT` | constant | `PosixPath('/home/hatch/workspace/RuneForgeAI-HugrGate')` |
+| `REPO_ROOT` | constant | `PosixPath('/home/volmarr/hugrgate-claimtest')` |
 | `DepReport` | class | `(statuses: 'tuple[DepStatus, ...]') -> None` |
 | `DepRequirement` | class | `(name: 'str', minimum: 'str | None') -> None` |
 | `DepStatus` | class | `(name: 'str', minimum: 'str | None', installed: 'str | None', ok: 'bool', reason: 'str') -> None` |
@@ -3174,9 +3190,9 @@ that this document never drifts from the code.
 | `installed_version` | function | `(name: 'str') -> 'str | None'` |
 | `latest_audit` | function | `(deps: 'tuple[DepRequirement, ...] | None' = None) -> 'dict[str, dict[str, str | bool | None]]'` |
 | `parse_requirement` | function | `(spec: 'str') -> 'DepRequirement'` |
-| `read_runtime_dependencies` | function | `(pyproject: 'str | Path' = PosixPath('/home/hatch/workspace/RuneForgeAI-HugrGate/pyproject.toml')) -> 'tuple[DepRequirement, ...]'` |
+| `read_runtime_dependencies` | function | `(pyproject: 'str | Path' = PosixPath('/home/volmarr/hugrgate-claimtest/pyproject.toml')) -> 'tuple[DepRequirement, ...]'` |
 | `render_min_requirements` | function | `(deps: 'tuple[DepRequirement, ...] | None' = None) -> 'str'` |
-| `scan_deprecated_api` | function | `(root: 'str | Path' = PosixPath('/home/hatch/workspace/RuneForgeAI-HugrGate')) -> 'tuple[tuple[str, int, str], ...]'` |
+| `scan_deprecated_api` | function | `(root: 'str | Path' = PosixPath('/home/volmarr/hugrgate-claimtest')) -> 'tuple[tuple[str, int, str], ...]'` |
 | `version_key` | function | `(version: 'str') -> 'tuple[int, ...]'` |
 | `write_min_requirements` | function | `(path: 'str | Path') -> 'Path'` |
 
@@ -3191,14 +3207,14 @@ that this document never drifts from the code.
 
 | Name | Kind | Signature / value |
 |---|---|---|
-| `DEFAULT_MANIFEST_PATH` | constant | `PosixPath('/home/hatch/workspace/RuneForgeAI-HugrGate/releas` |
+| `DEFAULT_MANIFEST_PATH` | constant | `PosixPath('/home/volmarr/hugrgate-claimtest/release/freeze.t` |
 | `ChangeRequest` | class | `(kind: 'str', description: 'str', touches_public_api: 'bool' = False, adds_dependency: 'bool' = False, waiver_id: 'str | None' = None) -> None` |
 | `FreezeManifest` | class | `(version: 'str', frozen_at: 'str', allowed_kinds: 'frozenset[str]', waivers: 'tuple[Waiver, ...]' = ()) -> None` |
 | `FreezeVerdict` | class | `(verdict: 'VerdictKind', reasons: 'tuple[str, ...]' = ()) -> None` |
 | `Waiver` | class | `(id: 'str', change: 'str', reason: 'str', approved_by: 'str') -> None` |
 | `check_public_api_growth` | function | `(baseline: 'set[str] | frozenset[str]', current: 'set[str] | frozenset[str]') -> 'dict[str, Any]'` |
 | `evaluate` | function | `(change: 'ChangeRequest', manifest: 'FreezeManifest') -> 'FreezeVerdict'` |
-| `load_manifest` | function | `(path: 'str | Path' = PosixPath('/home/hatch/workspace/RuneForgeAI-HugrGate/release/freeze.toml')) -> 'FreezeManifest'` |
+| `load_manifest` | function | `(path: 'str | Path' = PosixPath('/home/volmarr/hugrgate-claimtest/release/freeze.toml')) -> 'FreezeManifest'` |
 
 ### `hugrgate.gauntlet.fuzz`
 
@@ -3279,12 +3295,12 @@ that this document never drifts from the code.
 
 | Name | Kind | Signature / value |
 |---|---|---|
-| `REPO_ROOT` | constant | `PosixPath('/home/hatch/workspace/RuneForgeAI-HugrGate')` |
+| `REPO_ROOT` | constant | `PosixPath('/home/volmarr/hugrgate-claimtest')` |
 | `SUPPORTED_MINORS` | constant | `((3, 10), (3, 11), (3, 12), (3, 13))` |
 | `MatrixReport` | class | `(requires_python: 'str', min_minor: 'tuple[int, int]', matrix: 'tuple[tuple[int, int], ...]', files_checked: 'int', syntax_failures: 'tuple[str, ...]') -> None` |
 | `check_syntax_compat` | function | `(root: 'str | Path', min_minor: 'tuple[int, int]') -> 'tuple[int, tuple[str, ...]]'` |
 | `read_requires_python` | function | `(pyproject: 'str | Path') -> 'str'` |
-| `validate_matrix` | function | `(repo_root: 'str | Path' = PosixPath('/home/hatch/workspace/RuneForgeAI-HugrGate')) -> 'MatrixReport'` |
+| `validate_matrix` | function | `(repo_root: 'str | Path' = PosixPath('/home/volmarr/hugrgate-claimtest')) -> 'MatrixReport'` |
 
 ### `hugrgate.gauntlet.racehunt`
 
@@ -5069,7 +5085,7 @@ that this document never drifts from the code.
 
 | Name | Kind | Signature / value |
 |---|---|---|
-| `DecideRequest` | class | `(*, protocol_version: str | None = None, spec: dict[str, typing.Any], state: dict[str, typing.Any], backend_name: str | None = None, context: dict[str, typing.Any] | None = None, policy: dict[str, typing.Any] | None = None, **extra_data: Any) -> None` |
+| `DecideRequest` | class | `(*, protocol_version: str | None = None, spec: dict[str, typing.Any], state: dict[str, typing.Any], backend_name: str | None = None, context: dict[str, Any] | None = None, policy: dict[str, Any] | None = None, **extra_data: Any) -> None` |
 | `ErrorBody` | class | `(*, error: dict[str, typing.Any]) -> None` |
 | `KeywordBackend` | class | `()` |
 | `ModelInfo` | class | `(name: 'str', version: 'str' = '1.0', backend: 'str' = 'unknown', spec_types: 'list[str]' = <factory>, description: 'str' = '', trained_at: 'str | None' = None, metrics: 'dict[str, Any]' = <factory>) -> None` |
