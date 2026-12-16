@@ -5,7 +5,7 @@ explicit `__all__` contracts. Re-running on an unchanged tree
 yields byte-identical output; `tests/test_api_inventory.py` enforces
 that this document never drifts from the code.
 
-**Modules:** 481 · **public names:** 2841
+**Modules:** 482 · **public names:** 2849
 
 ## API stability policy
 
@@ -3389,6 +3389,19 @@ that this document never drifts from the code.
 |---|---|---|
 | `InspectSession` | class | `(url: 'str | None' = None) -> 'None'` |
 | `run_inspect` | function | `(url: 'str | None' = None) -> 'int'` |
+
+### `hugrgate.judge_client`
+
+| Name | Kind | Signature / value |
+|---|---|---|
+| `STATE_CHAR_CAP` | constant | `2000` |
+| `JudgeClient` | class | `(url: 'str | None' = None, timeout: 'float | None' = None) -> 'None'` |
+| `build_judge_payload` | function | `(state: 'dict[str, Any]', spec: 'dict[str, Any]') -> 'dict[str, Any]'` |
+| `judge_timeout` | function | `() -> 'float'` |
+| `judge_url` | function | `() -> 'str'` |
+| `parse_bool_value` | function | `(value: 'Any') -> 'bool | None'` |
+| `route_of` | function | `(res: 'dict[str, Any] | None') -> 'str'` |
+| `shape_state` | function | `(state: 'dict[str, Any]', cap: 'int' = 2000) -> 'dict[str, Any]'` |
 
 ### `hugrgate.judgment_ledger`
 

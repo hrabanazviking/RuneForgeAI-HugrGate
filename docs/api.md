@@ -95,3 +95,39 @@ hugrgate bench --dataset benchmarks/triage_500.json \
     --backends keyword,uniform --out /tmp/bench.json
 hugrgate report --report /tmp/bench.json --out /tmp/bench.md
 ```
+
+## Decision server: POST /judge
+
+The decision-server form (`hugrgate.decision_server`, HG-T1) serves a
+simpler request/response judgment endpoint beside the full service:
+`POST /judge` with `{state, spec, backend?}` (also `GET /events`,
+`GET /health`, `GET /backends`). Contracts every consumer must know,
+learned by a real consumer campaign (Norse Saga Engine, 2026-11) and
+now encoded in the reference client `hugrgate.judge_client`:
+
+- **Name the backend.** An unnamed call may be served by the built-in
+  uniform baseline (a coin flip). The reference client pins
+  `backend="model-assisted"` on every call.
+- **Categorical candidates go under `options`.** The key
+  `categories` is rejected by spec validation; fail-open consumers
+  will not notice unless their client pins the right key.
+- **State serialisation is capped at 2000 chars**
+  (`hugrgate.backends.llm.MAX_STATE_CHARS`); the reference client's
+  `shape_state` shapes payloads to the cap deterministically.
+- **`accepted: false` means no verdict** (abstention/rejection), not
+  a negative answer.
+- **Latency differs by route by orders of magnitude**: the rules
+  route answers in ~18 ms; the model route measured ~2.3 s mean under
+  load in the consumer campaign. Set client timeouts for the route
+  you expect.
+
+## Spec types vs backend capabilities
+
+`SPEC_TYPES` declares five spec types (`binary`, `categorical`,
+`ordinal`, `numeric`, `multilabel`) and spec validation enforces all
+five — but, as of the 2026-12-16 consolidation, **no bundled backend
+claims `numeric` or `multilabel`** in its `capabilities()`. Specs of
+those types validate, then find no serving backend. Consumers must
+check `capabilities()` (e.g. via `GET /backends`) rather than assume
+a declared type is servable. (Finding first recorded by the Hermes
+X13 consumer audit, 2026-11-14, and re-verified on merged main.)

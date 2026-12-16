@@ -204,6 +204,7 @@ LAYERS: dict[str, list[str]] = {
         # model backend, triage / reflex / salience profiles.
         # NPU Phase 2: the FastFlowLM engine beside the model backend.
         "hugrgate.decision_server", "hugrgate.model_backend",
+        "hugrgate.judge_client",  # /judge reference client (Saga port)
         "hugrgate.flm_backend",
         "hugrgate.triage_profile", "hugrgate.reflex_api",
         "hugrgate.salience_profile",

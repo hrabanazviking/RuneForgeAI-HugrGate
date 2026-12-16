@@ -1,6 +1,6 @@
 {
-  "generated_utc": "2026-12-16T08:31:29.080377+00:00",
-  "module_count": 481,
+  "generated_utc": "2026-12-16T08:32:30.912048+00:00",
+  "module_count": 482,
   "modules": {
     "hugrgate.__init__": {
       "docstring": "HugrGate \u2014 local-first, model-agnostic probabilistic decision runtime.\n\nDeterministic where possible. Probabilistic where useful.\nGenerative only where necessary.",
@@ -7479,6 +7479,31 @@
         "run"
       ]
     },
+    "hugrgate.judge_client": {
+      "docstring": "Reference client for the decision-server ``/judge`` endpoint.\n\nA small, dependency-free (stdlib-only), fail-open client for the\nrequest/response judgment form served by\n:mod:`hugrgate.decision_server`. It exists because the contracts it\nencodes were each learned the hard way by a real consumer; they are\nstated here so the next consumer does not have to rediscover them:\n\n- **Name the backend on every call.** ``build_judge_payload`` is the\n  single construction point and always pins\n  ``backend=\"model-assisted\"``. An unnamed ``/judge`` call may be\n  served by the deterministic uniform baseline inside the decision\n  server \u2014 a coin flip \u2014 without anything looking wrong.\n- **Categorical specs carry their candidates under ``options``.**\n  The key ``categories`` is rejected by spec validation\n  (``SpecError: unknown spec key(s)``), and because this client is\n  fail-open, that failure is silent at the call site.\n- **State is shaped to the 2000-char serialised cap**\n  (``hugrgate.backends.llm.MAX_STATE_CHARS``) by :func:`shape_state`:\n  deterministic, insertion-ordered, truncating string values\n  hardest-first, then dropping trailing fields.\n- **No verdict is a normal answer.** Any error, timeout, non-dict\n  response, ``accepted is False`` (abstention/rejection), or\n  unparseable value returns ``None``; callers fall back to their own\n  deterministic path. This client never raises for a judgment\n  failure.\n- **Timeouts are per-call and real.** The model route can take\n  seconds under load (a consumer campaign measured ~2.3 s mean with\n  43% of calls hitting a 4 s cap under load, against ~18 ms for the\n  rules route); choose the timeout for the route you expect.\n\nThe base URL is configuration, never code: pass ``url`` or set\n``HUGRGATE_URL``. There is deliberately no baked-in default address.\n\nProvenance: ported 2026-12-16 from the Norse Saga Engine's\nbattle-tested verdict client\n(``norse-saga-remodel/hugrgate-work/ai/hugrgate_client.py``) during\nthe HugrGate consolidation. The Saga-specific rollout modes\n(off/shadow/live) and its profile-logging seam were left behind as\nconsumer glue; the original's hardcoded default service address was\nremoved per the house rule that addresses live in config/env only.",
+      "imports": [
+        "__future__",
+        "json",
+        "os",
+        "time",
+        "typing",
+        "urllib"
+      ],
+      "loc": 203,
+      "path": "hugrgate/judge_client.py",
+      "public_defs": [
+        "judge_url",
+        "judge_timeout",
+        "shape_state",
+        "parse_bool_value",
+        "build_judge_payload",
+        "route_of",
+        "JudgeClient",
+        "judge",
+        "judge_binary",
+        "judge_categorical"
+      ]
+    },
     "hugrgate.judgment_ledger": {
       "docstring": "Judgment provenance ledger - Tviheimr readiness slice HG-T6.\n\nRoadmap: every judgment - rules, classifier, or model - is recorded\nwith its basis, inputs digest, and latency, in an append-only local\nledger a caller can audit.\n\nDesign rules, enforced in code:\n- Append-only JSONL file. Entries are never rewritten or deleted by\n  this module; each entry carries seq, timestamp, kind, slice, basis,\n  inputs_digest (sha256 of the canonical input), the full verdict,\n  verdict_digest, latency_ms, and a hash chain (prev_hash ->\n  record_hash, same integrity model as hugrgate.provenance) so any\n  tampering with a stored line breaks verify().\n- No verdict without an entry: record() writes, flushes and fsyncs\n  BEFORE returning the entry, and the decision server records every\n  verdict synchronously before the response is built.\n- Survives restart: opening an existing ledger re-reads and verifies\n  it, and new entries continue seq and the hash chain from the last\n  stored entry. A corrupt or tampered file is refused at open\n  (LedgerError) rather than silently extended.\n- Audit: entries(), by_verdict_digest(), by_inputs_digest(),\n  trace(verdict) -> the entry that recorded exactly that verdict,\n  verify() re-reads the file from disk and re-checks the chain.\nStdlib only. Plain local file - no service form assumed.",
       "imports": [
@@ -12120,6 +12145,7 @@
     "test_health_snapshot.py",
     "test_hugrgate_npu_flm_backend.py",
     "test_import_cycles.py",
+    "test_judge_client.py",
     "test_ladder.py",
     "test_localrt_151_interface.py",
     "test_localrt_152_llamacpp.py",
@@ -12313,5 +12339,5 @@
     "test_tviheimr_hg_t6_ledger.py",
     "test_typecheck.py"
   ],
-  "total_loc": 103677
+  "total_loc": 103880
 }
