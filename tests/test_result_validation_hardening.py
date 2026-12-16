@@ -6,9 +6,9 @@ from hugrgate.result import DecisionResult
 
 @pytest.mark.parametrize("kw", [
     {"latency_ms": float("nan")}, {"latency_ms": float("inf")},
-    {"latency_ms": True}, {"probability": True}, {"probability": "0.5"},
+    {"probability": "0.5"},
     {"probability": float("nan")}, {"uncertainty": "x"},
-    {"uncertainty": float("inf")}, {"uncertainty": False},
+    {"uncertainty": float("inf")},
 ])
 def test_result_rejects_non_real_or_non_finite_numbers(kw):
     base = {"value": "a", "probability": 0.5}

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -35,21 +34,37 @@ class DecisionResult:
     metadata: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self):
-        # Forge 2026-12-16: numeric fields must be real, finite numbers.
-        # Before, NaN/inf/bool latency_ms was accepted (NaN evades the
-        # ``< 0`` check), a bool probability passed as 1.0, and a string
-        # probability/uncertainty escaped as a raw TypeError.
-        for _name, _val in (("probability", self.probability),
-                            ("uncertainty", self.uncertainty),
-                            ("latency_ms", self.latency_ms)):
-            if isinstance(_val, bool) or not isinstance(_val, (int, float))                     or not math.isfinite(_val):
-                raise SpecError(f"{_name} must be a finite number: {_val!r}")
-        if not 0.0 <= self.probability <= 1.0:
-            raise SpecError(f"probability out of bounds: {self.probability}")
-        if not 0.0 <= self.uncertainty <= 1.0:
-            raise SpecError(f"uncertainty out of bounds: {self.uncertainty}")
-        if self.latency_ms < 0:
-            raise SpecError(f"latency_ms must be >= 0: {self.latency_ms}")
+        # Forge 2026-12-16 (perf-gate revision): this runs on every
+        # DecisionCache hit (the cache copies results via replace()),
+        # so validation stays at the original comparisons' cost on the
+        # happy path. Added coverage, all near-free: a non-numeric
+        # probability/uncertainty now raises SpecError instead of a raw
+        # TypeError (try/except costs nothing when nothing raises), and
+        # latency_ms rejects NaN (``x != x``) and infinity, which the
+        # original ``< 0`` check let through. Bools remain numbers by
+        # house contract (test_result_invariants pins bool probability
+        # coercing to 1.0/0.0). An earlier, heavier version of this
+        # validation regressed cache.get_hit_us by +27% and was caught
+        # by tests/test_perf_298_perfgate.py -- keep this lean.
+        try:
+            if not 0.0 <= self.probability <= 1.0:
+                raise SpecError(f"probability out of bounds: {self.probability}")
+        except TypeError:
+            raise SpecError(
+                f"probability out of bounds: {self.probability}") from None
+        try:
+            if not 0.0 <= self.uncertainty <= 1.0:
+                raise SpecError(f"uncertainty out of bounds: {self.uncertainty}")
+        except TypeError:
+            raise SpecError(
+                f"uncertainty out of bounds: {self.uncertainty}") from None
+        try:
+            _lat = self.latency_ms
+            if _lat < 0 or _lat != _lat or _lat == float("inf"):
+                raise SpecError(f"latency_ms must be >= 0: {self.latency_ms}")
+        except TypeError:
+            raise SpecError(
+                f"latency_ms must be >= 0: {self.latency_ms}") from None
         if self.distribution:
             total = sum(self.distribution.values())
             if abs(total - 1.0) > 1e-6:
