@@ -44,6 +44,7 @@ removed per the house rule that addresses live in config/env only.
 from __future__ import annotations
 
 import json
+import math
 import os
 import time
 import urllib.error
@@ -84,9 +85,16 @@ def judge_timeout() -> float:
     if not raw:
         return 4.0
     try:
-        return max(0.2, float(raw))
+        value = float(raw)
     except Exception:
         return 4.0
+    # Forge 2026-12-16: a non-finite timeout is not a timeout. inf used
+    # to pass straight through (a hung judge then hangs the caller
+    # forever, against this module's 'timeouts are per-call and real'
+    # contract) and nan fell through a max() quirk to the 0.2 floor.
+    if not math.isfinite(value):
+        return 4.0
+    return max(0.2, value)
 
 
 def shape_state(state: dict[str, Any],
