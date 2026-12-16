@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Any
 
@@ -37,6 +38,20 @@ class DecisionPolicy:
     PRIVACY_CLASSES = ("public", "standard", "sensitive", "strict", "forbidden")
 
     def __post_init__(self):
+        # Forge 2026-12-16: numeric thresholds must be real, finite
+        # numbers. Before, a NaN maximum_latency_ms / max_cost was
+        # accepted and silently disabled the corresponding guard in
+        # evaluate() (every comparison with NaN is False), a bool
+        # minimum_probability passed as 1.0, and a string threshold
+        # escaped as a raw TypeError instead of PolicyError.
+        for _name, _val in (("minimum_probability", self.minimum_probability),
+                            ("maximum_latency_ms", self.maximum_latency_ms),
+                            ("max_cost", self.max_cost)):
+            if _val is None and _name != "minimum_probability":
+                continue
+            if isinstance(_val, bool) or not isinstance(_val, (int, float)) \
+                    or not math.isfinite(_val):
+                raise PolicyError(f"{_name} must be a finite number: {_val!r}")
         if not 0.0 <= self.minimum_probability <= 1.0:
             raise PolicyError("minimum_probability must be in [0,1]")
         if self.fallback_behavior not in ("abstain", "safe_default", "escalate"):
@@ -57,6 +72,11 @@ class DecisionPolicy:
                     f"review_band must be a (lo, hi) pair, got "
                     f"{self.review_band!r}")
             lo, hi = band
+            for _bound in (lo, hi):
+                if isinstance(_bound, bool) or not isinstance(_bound, (int, float)) \
+                        or not math.isfinite(_bound):
+                    raise PolicyError(
+                        f"review_band bounds must be finite numbers: {band!r}")
             if not 0.0 <= lo <= hi <= 1.0:
                 raise PolicyError("review_band must be within [0,1]")
 
