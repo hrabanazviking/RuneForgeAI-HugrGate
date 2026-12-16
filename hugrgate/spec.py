@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -61,10 +62,17 @@ class DecisionSpec:
             raise SpecError("ordinal spec needs ≥2 levels")
         if len(set(self.levels)) != len(self.levels):
             raise SpecError("ordinal levels must be unique")
+        if any(not isinstance(level, str) or not level for level in self.levels):
+            raise SpecError("ordinal levels must be non-empty strings")
 
     def _validate_numeric(self):
         if self.minimum is None or self.maximum is None:
             raise SpecError("numeric spec needs minimum and maximum")
+        for name, bound in (("minimum", self.minimum), ("maximum", self.maximum)):
+            if isinstance(bound, bool) or not isinstance(bound, (int, float)):
+                raise SpecError(f"numeric {name} must be a real number")
+            if not math.isfinite(bound):
+                raise SpecError(f"numeric {name} must be finite")
         if self.minimum >= self.maximum:
             raise SpecError("numeric minimum must be < maximum")
 
@@ -73,6 +81,8 @@ class DecisionSpec:
             raise SpecError("multilabel spec needs ≥1 label")
         if len(set(self.labels)) != len(self.labels):
             raise SpecError("multilabel labels must be unique")
+        if any(not isinstance(label, str) or not label for label in self.labels):
+            raise SpecError("multilabel labels must be non-empty strings")
 
     def value_space(self) -> list[str]:
         """All legal result values for this spec."""
