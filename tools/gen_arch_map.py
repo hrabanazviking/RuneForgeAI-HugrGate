@@ -222,6 +222,13 @@ LAYERS: dict[str, list[str]] = {
         "hugrgate.configgen",
         "hugrgate.scaffold",
         "hugrgate.loaders",
+        # Claim-test branch (banked in the 2026-12-10 sweep without
+        # taxonomy registration; registered by the 2026-12-16
+        # consolidation): the four-question ClaimTest, the safety
+        # corpus, and read-only RAG knowledge providers (Bifrost).
+        "hugrgate.claimtest", "hugrgate.corpus",
+        "hugrgate.rag", "hugrgate.rag.base", "hugrgate.rag.bifrost",
+        "hugrgate.rag.config",
     ],
     "adaptive": [
         "hugrgate.adaptive",

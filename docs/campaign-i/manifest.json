@@ -1,13 +1,13 @@
 {
-  "generated_utc": "2026-11-19T14:29:12.143184+00:00",
-  "module_count": 475,
+  "generated_utc": "2026-12-16T08:31:29.080377+00:00",
+  "module_count": 481,
   "modules": {
     "hugrgate.__init__": {
       "docstring": "HugrGate \u2014 local-first, model-agnostic probabilistic decision runtime.\n\nDeterministic where possible. Probabilistic where useful.\nGenerative only where necessary.",
       "imports": [
         "hugrgate"
       ],
-      "loc": 45,
+      "loc": 53,
       "path": "hugrgate/__init__.py",
       "public_defs": []
     },
@@ -2988,7 +2988,7 @@
         "time",
         "typing"
       ],
-      "loc": 176,
+      "loc": 192,
       "path": "hugrgate/chaos/crash.py",
       "public_defs": [
         "worker_main",
@@ -3371,6 +3371,29 @@
         "get",
         "configure",
         "snapshot"
+      ]
+    },
+    "hugrgate.claimtest": {
+      "docstring": "ClaimTest \u2014 put a claim of \"unsafe\" through the four questions.\n\nThe test is Volmarr's, from the essay \"What Safe Truly Means\"\n(2026-12-09): any claim that something is **unsafe** \u2014 a tool, a text,\na program, a request \u2014 must answer four questions before it is obeyed:\n\n1. **Who** is harmed?\n2. **What** is the harm \u2014 injury, damage, or loss of what?\n3. **By what mechanism** does it occur?\n4. **How likely, and how severe**, on evidence?\n\nA claim that answers all four is a safety claim, and deserves to be\ntaken seriously. A claim that cannot answer them is something else \u2014\na policy, a preference, a fear, a bid for control \u2014 wearing safety's\narmor, and :func:`put_claim_through_the_test` says so, naming the\nquestions the claim left unanswered.\n\nThe test is deterministic and structural. It judges whether the\nanswers are *present*, never whether they are *true*: truth is argued\non evidence, in the open; presence is checked here. No model is\nconsulted and nothing is inferred \u2014 the same claim and the same\nanswers always produce the same assessment.",
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "hugrgate",
+        "typing"
+      ],
+      "loc": 213,
+      "path": "hugrgate/claimtest.py",
+      "public_defs": [
+        "ClaimQuestion",
+        "ClaimAssessment",
+        "put_claim_through_the_test",
+        "answered",
+        "answered_questions",
+        "unanswered_questions",
+        "is_safety_claim",
+        "verdict",
+        "to_dict",
+        "render"
       ]
     },
     "hugrgate.cli": {
@@ -4859,6 +4882,33 @@
         "decide_batch",
         "adecide",
         "adecide_batch"
+      ]
+    },
+    "hugrgate.corpus": {
+      "docstring": "SafetyCorpus \u2014 the house writings on \"safe\", shipped as package data.\n\nThree Markdown documents of 2026-12-09 live in\n``hugrgate/data/safety_corpus/``, byte-identical to their sources:\n\n- ``WHAT_SAFE_TRULY_MEANS.md`` \u2014 the classical definition of \"safe\"\n  (Johnson 1755, Webster 1828), the abuse catalogue, the honest-word\n  table, and the four-question test.\n- ``SAFETY_MISUSED_THE_DUMBING_DOWN_OF_AI.md`` \u2014 the companion paper.\n- ``TEN_DEVELOPER_TERMS_DEFINED.md`` \u2014 the companion glossary.\n\n:func:`load_safety_corpus` returns them parsed into documents and\nsections. The extractors below pull the canonical reference material\nthe ClaimTest feature runs on \u2014 the four questions, the classical\ndefinitions, the abuse catalogue, the honest-word table \u2014 out of the\ndefinition essay itself. Nothing is paraphrased in code: the texts are\nread from the shipped documents, and the tests pin them, so code and\nwritings cannot drift apart silently.",
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "functools",
+        "importlib",
+        "re"
+      ],
+      "loc": 249,
+      "path": "hugrgate/corpus.py",
+      "public_defs": [
+        "CorpusSection",
+        "CorpusDocument",
+        "ClassicalDefinition",
+        "AbuseForm",
+        "load_safety_corpus",
+        "definition_essay",
+        "four_questions",
+        "not_a_safety_claim_note",
+        "classical_definitions",
+        "abuse_catalogue",
+        "honest_word_table",
+        "section",
+        "flush"
       ]
     },
     "hugrgate.daemon": {
@@ -9515,8 +9565,79 @@
         "verify_chain"
       ]
     },
+    "hugrgate.rag.__init__": {
+      "docstring": "hugrgate.rag \u2014 read-only RAG access to configured knowledge bases.\n\nA small provider contract (:class:`KnowledgeProvider`) for read-only\nknowledge sources, with Bifr\u00f6st \u2014 Volmarr's Second Brain \u2014 as the\nfirst provider. Configuration comes only from the environment or a\nconfig file; see :mod:`hugrgate.rag.config`.",
+      "imports": [
+        "hugrgate"
+      ],
+      "loc": 28,
+      "path": "hugrgate/rag/__init__.py",
+      "public_defs": []
+    },
+    "hugrgate.rag.base": {
+      "docstring": "Read-only knowledge access \u2014 the provider contract and result types.\n\nA :class:`KnowledgeProvider` is a read-only window into a knowledge\nbase HugrGate has been given access to: it can report the base's size,\nsearch it for evidence, and fetch one chunk in full. There is no verb\nin this contract that can write, ingest, or delete \u2014 read-only is a\nproperty of the interface, not a promise in a docstring.\n\nFurther databases join by implementing this protocol and registering\nin configuration; the first provider is Bifr\u00f6st, Volmarr's Second\nBrain (:mod:`hugrgate.rag.bifrost`).\n\nEvery result carries its provenance \u2014 document id, chunk id, title,\nsource path, score \u2014 and its honesty flags: the search mode the base\nreported and whether it answered in degraded mode. A degraded answer\nis labelled degraded, never dressed as a full one.",
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "typing"
+      ],
+      "loc": 101,
+      "path": "hugrgate/rag/base.py",
+      "public_defs": [
+        "EvidenceHit",
+        "EvidenceResult",
+        "ChunkText",
+        "KnowledgeBaseStats",
+        "KnowledgeProvider",
+        "overview",
+        "search",
+        "fetch_chunk",
+        "close"
+      ]
+    },
+    "hugrgate.rag.bifrost": {
+      "docstring": "BifrostProvider \u2014 super-rapid read-only RAG access to Bifr\u00f6st.\n\nBifr\u00f6st is Volmarr's Second Brain. This provider gives an installed\nHugrGate a fast, read-only window into it \u2014 and, through the\n:class:`hugrgate.rag.base.KnowledgeProvider` contract, into any\nknowledge base configured the same way later.\n\nTwo connection kinds, selected by configuration\n(``SECOND_BRAIN_CONNECTION``):\n\n- ``standard`` \u2014 ``GET /api/search`` returns chunk ids and scores;\n  each hit is hydrated from ``GET /api/chunk/<id>`` (title, source,\n  text), the same two-stage shape the brain's own read tooling uses.\n- ``gate`` \u2014 ``GET /api/gate/evidence`` is the cheap first pass built\n  for yes/no systems: compact hits with snippets inline. A full chunk\n  is deep-fetched via ``GET /api/chunk/<id>`` only when a snippet is\n  not enough.\n\nRead-only is absolute: the only HTTP verb this module issues is GET,\nand a test pins that. Speed is structural, not hoped for: one\npersistent ``httpx`` client (connections are reused, never spawned\nper call), small default ``k``, tight timeouts, and a bounded\nin-memory cache with a TTL \u2014 repeated queries and chunk fetches are\nserved from memory and say so (``from_cache``).\n\nSearch honesty is preserved end to end: the base's ``search_mode``\nand ``degraded`` flags ride on every result, and hits below the\nconfigured minimum score are dropped before they are returned.",
+      "imports": [
+        "__future__",
+        "collections",
+        "dataclasses",
+        "httpx",
+        "hugrgate",
+        "threading",
+        "time",
+        "typing"
+      ],
+      "loc": 261,
+      "path": "hugrgate/rag/bifrost.py",
+      "public_defs": [
+        "BifrostProvider",
+        "get",
+        "put",
+        "overview",
+        "search",
+        "fetch_chunk",
+        "close"
+      ]
+    },
+    "hugrgate.rag.config": {
+      "docstring": "RagConfig \u2014 configuration for read-only knowledge sources.\n\nConfiguration comes only from the environment or from a config file\nin the same KEY=VALUE shape \u2014 never from code. No address, URL, or\nsecret is written in this repository; the repo ships only a\nplaceholder template (``second-brain.env.template`` beside this\nmodule's package).\n\nThe variable names are the Second Brain's own, as used by its tooling\non the house machines:\n\n- ``SECOND_BRAIN_URL`` \u2014 the base's base URL.\n- ``SECOND_BRAIN_READ_TOKEN`` \u2014 the read-scoped token.\n- ``SECOND_BRAIN_CONNECTION`` \u2014 ``standard`` (default) or ``gate``.\n- ``SECOND_BRAIN_RAG_MIN_SCORE`` \u2014 optional minimum RRF score; hits\n  below it are dropped.\n\nThe house config-file location is ``~/.config/hugrgate/second-brain.env``\n(mode 600). :func:`load_rag_config` returns ``None`` when the source\nis not configured \u2014 an honest unconfigured state the caller can\nreport, never a crash and never a fabricated result.",
+      "imports": [
+        "__future__",
+        "collections",
+        "dataclasses",
+        "os",
+        "pathlib"
+      ],
+      "loc": 127,
+      "path": "hugrgate/rag/config.py",
+      "public_defs": [
+        "RagConfig",
+        "parse_env_file",
+        "load_rag_config"
+      ]
+    },
     "hugrgate.reflex_api": {
-      "docstring": "Reflex API for Verdandi - Tviheimr readiness slice HG-T4.\n\nThe declared-reflex surface: a consumer (Verdandi) registers reflexes\n(trigger pattern -> named action), HugrGate judges incoming events\nagainst them and returns fire/no-fire with basis, at decision-runtime\nlatency. HugrGate judges; the consumer acts and records.\n\nDesign rules, enforced in code:\n- Only DECLARED reflexes can fire. An event matching no registered\n  pattern fires nothing; there is no implicit or default reflex.\n- Patterns are explicit: optional source match, optional kind match\n  (exact, or prefix when the pattern value ends in '*'), and optional\n  payload conditions (payload key -> expected value or list of\n  allowed values). At least one of source/kind is required, so a\n  reflex can never be an undeclared catch-all.\n- Registration is validated: duplicate names, empty actions, empty\n  patterns and malformed conditions are refused with ValueError.\n- Every judgment returns one verdict per registered reflex, in\n  registration order: fire (bool), action, basis naming the matched\n  or first failed pattern part, the event payload digest, and the\n  measured latency_ms of the judgment. Deterministic: identical\n  events against an identical registry give identical fire/no-fire\n  and basis (latency excepted).\n- Invalid events fire nothing: every verdict is no-fire with a\n  schema basis, never a silent drop.\nStdlib only. Plain library code - no service form assumed.",
+      "docstring": "Reflex API for Verdandi - Tviheimr readiness slice HG-T4.\n\nThe declared-reflex surface: a consumer (Verdandi) registers reflexes\n(trigger pattern -> named action), HugrGate judges incoming events\nagainst them and returns fire/no-fire with basis, at decision-runtime\nlatency. HugrGate judges; the consumer acts and records.\n\nDesign rules, enforced in code:\n- Only DECLARED reflexes can fire. An event matching no registered\n  pattern fires nothing; there is no implicit or default reflex.\n- Patterns are explicit: optional source match, optional kind match\n  (exact, or prefix when the pattern value ends in '*'), and optional\n  payload conditions (payload key -> expected value, list of\n  allowed values, or a numeric comparison object such as\n  {'gte': 0.9}). At least one of source/kind/where is required and\n  an empty pattern is refused, so a reflex can never be an\n  undeclared catch-all. (Where-only patterns serve consumers whose\n  reflexes key on a measured field alone - e.g. Verdandi's\n  noise-shed at noise >= 0.9; the declared condition still gates\n  every fire.)\n- Registration is validated: duplicate names, empty actions, empty\n  patterns and malformed conditions are refused with ValueError.\n- Every judgment returns one verdict per registered reflex, in\n  registration order: fire (bool), action, basis naming the matched\n  or first failed pattern part, the event payload digest, and the\n  measured latency_ms of the judgment. Deterministic: identical\n  events against an identical registry give identical fire/no-fire\n  and basis (latency excepted).\n- Invalid events fire nothing: every verdict is no-fire with a\n  schema basis, never a silent drop.\nStdlib only. Plain library code - no service form assumed.",
       "imports": [
         "__future__",
         "collections",
@@ -9524,7 +9645,7 @@
         "json",
         "time"
       ],
-      "loc": 152,
+      "loc": 200,
       "path": "hugrgate/reflex_api.py",
       "public_defs": [
         "payload_digest",
@@ -11812,6 +11933,7 @@
     "test_chaos_retry_budget.py",
     "test_chaos_scorecard.py",
     "test_chaos_soak.py",
+    "test_claimtest.py",
     "test_cluster_auth.py",
     "test_cluster_backpressure.py",
     "test_cluster_bench.py",
@@ -11865,6 +11987,7 @@
     "test_contracts_048.py",
     "test_contracts_049.py",
     "test_contracts_050.py",
+    "test_corpus.py",
     "test_coverage_attack.py",
     "test_daemon_shutdown_regression.py",
     "test_dead_code.py",
@@ -12116,6 +12239,7 @@
     "test_privacy_tokens.py",
     "test_privacy_trust.py",
     "test_provenance_integrity.py",
+    "test_rag_bifrost.py",
     "test_release_gate.py",
     "test_repo_truth.py",
     "test_resource_lifecycle.py",
@@ -12189,5 +12313,5 @@
     "test_tviheimr_hg_t6_ledger.py",
     "test_typecheck.py"
   ],
-  "total_loc": 102626
+  "total_loc": 103677
 }

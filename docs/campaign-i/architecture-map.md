@@ -286,6 +286,12 @@ flowchart TD
         configgen[configgen]
         scaffold[scaffold]
         loaders[loaders]
+        claimtest[claimtest]
+        corpus[corpus]
+        rag[rag]
+        rag_base[rag.base]
+        rag_bifrost[rag.bifrost]
+        rag_config[rag.config]
     end
     subgraph adaptive[adaptive]
         adaptive[adaptive]
@@ -536,6 +542,7 @@ flowchart TD
     end
 
     hugrgate --> backend
+    hugrgate --> claimtest
     hugrgate --> core
     hugrgate --> errors
     hugrgate --> policy
@@ -983,6 +990,7 @@ flowchart TD
     chaos_scorecard --> errors
     chaos_soak --> errors
     circuit --> log
+    claimtest --> corpus
     cli -.-> bench
     cli -.-> bench_report
     cli -.-> client
@@ -1995,6 +2003,12 @@ flowchart TD
     provenance -.-> errors
     provenance --> result
     provenance --> spec
+    rag --> rag_base
+    rag --> rag_bifrost
+    rag --> rag_config
+    rag_bifrost --> errors
+    rag_bifrost --> rag_base
+    rag_bifrost --> rag_config
     result --> errors
     routing --> routing_architecture
     routing --> routing_availability
@@ -2304,7 +2318,7 @@ flowchart TD
 | calibration | `calibration`, `calibration._base`, `calibration.adversarial`, `calibration.aleatoric`, `calibration.autoselect`, `calibration.bayes`, `calibration.bench`, `calibration.conformal`, `calibration.conformal_regression`, `calibration.coverage`, `calibration.decomposition`, `calibration.drift`, `calibration.ensemble`, `calibration.epistemic`, `calibration.group`, `calibration.imbalance`, `calibration.isotonic`, `calibration.metrics`, `calibration.online`, `calibration.perclass`, `calibration.pipeline`, `calibration.platt`, `calibration.profiles`, `calibration.registry`, `calibration.risk_coverage`, `calibration.selective`, `calibration.sets`, `calibration.shift`, `calibration.temperature`, `calibration.viz`, `calibration.window` |
 | autotune | `autotune`, `autotune.adversarial`, `autotune.benchmark`, `autotune.constraints`, `autotune.controller`, `autotune.limits`, `autotune.modes`, `autotune.objectives`, `autotune.provenance`, `autotune.release`, `autotune.repro`, `autotune.rollback`, `autotune.tuners`, `autotune.tuners._base`, `autotune.tuners.backends`, `autotune.tuners.batching`, `autotune.tuners.cache`, `autotune.tuners.calibration_select`, `autotune.tuners.cost`, `autotune.tuners.energy`, `autotune.tuners.gates`, `autotune.tuners.hardware`, `autotune.tuners.latency`, `autotune.tuners.privacy`, `autotune.tuners.thresholds`, `autotune.tuners.weights` |
 | ensemble | `ensemble`, `ensemble.base`, `ensemble.api`, `ensemble.voting`, `ensemble.averaging`, `ensemble.stacking`, `ensemble.blending`, `ensemble.moe`, `ensemble.diversity`, `ensemble.disagreement`, `ensemble.consensus`, `ensemble.correlation`, `ensemble.reliability`, `ensemble.membership`, `ensemble.calibration`, `ensemble.provenance`, `ensemble.explanations`, `ensemble.cache`, `ensemble.batch`, `ensemble.adversarial`, `ensemble.benchmarks`, `ensemble.release` |
-| service | `server`, `daemon`, `client`, `decision_server`, `model_backend`, `flm_backend`, `triage_profile`, `reflex_api`, `salience_profile`, `cli`, `protocol`, `sdk`, `inspect`, `plugins`, `conformance`, `compat`, `configgen`, `scaffold`, `loaders` |
+| service | `server`, `daemon`, `client`, `decision_server`, `model_backend`, `flm_backend`, `triage_profile`, `reflex_api`, `salience_profile`, `cli`, `protocol`, `sdk`, `inspect`, `plugins`, `conformance`, `compat`, `configgen`, `scaffold`, `loaders`, `claimtest`, `corpus`, `rag`, `rag.base`, `rag.bifrost`, `rag.config` |
 | adaptive | `adaptive`, `adaptive.telemetry`, `adaptive.feedback`, `adaptive.delayed`, `adaptive.router_features`, `adaptive.bandit`, `adaptive.offline`, `adaptive.cost_quality`, `adaptive.latency_quality`, `adaptive.energy_quality`, `adaptive.privacy_objective`, `adaptive.multiobjective`, `adaptive.competence`, `adaptive.domain_competence`, `adaptive.contract_competence`, `adaptive.coldstart`, `adaptive.exploration`, `adaptive.safe_exploration`, `adaptive.shadow`, `adaptive.counterfactual`, `adaptive.rollback`, `adaptive.versioning`, `adaptive.explanations`, `adaptive.drift_detect`, `adaptive.benchmark` |
 | cluster | `cluster`, `cluster.protocol`, `cluster.identity`, `cluster.capabilities`, `cluster.discovery`, `cluster.static_config`, `cluster.lan`, `cluster.rpc`, `cluster.node`, `cluster.routes`, `cluster.auth`, `cluster.transport`, `cluster.policy_sync`, `cluster.privacy_boundary`, `cluster.routing`, `cluster.node_health`, `cluster.node_latency`, `cluster.node_cost`, `cluster.work_stealing`, `cluster.distributed_batch`, `cluster.backpressure`, `cluster.partition`, `cluster.recovery`, `cluster.provenance_dist`, `cluster.trace`, `cluster.chaos`, `cluster.bench_support`, `cluster.bench`, `cluster.release_gate` |
 | api | `hugrgate` |
@@ -2322,6 +2336,7 @@ flowchart TD
 | From | To | Lazy |
 |---|---|---|---|
 | `hugrgate` | `backend` | no |
+| `hugrgate` | `claimtest` | no |
 | `hugrgate` | `core` | no |
 | `hugrgate` | `errors` | no |
 | `hugrgate` | `policy` | no |
@@ -2769,6 +2784,7 @@ flowchart TD
 | `chaos.scorecard` | `errors` | no |
 | `chaos.soak` | `errors` | no |
 | `circuit` | `log` | no |
+| `claimtest` | `corpus` | no |
 | `cli` | `bench` | yes |
 | `cli` | `bench_report` | yes |
 | `cli` | `client` | yes |
@@ -3781,6 +3797,12 @@ flowchart TD
 | `provenance` | `errors` | yes |
 | `provenance` | `result` | no |
 | `provenance` | `spec` | no |
+| `rag` | `rag.base` | no |
+| `rag` | `rag.bifrost` | no |
+| `rag` | `rag.config` | no |
+| `rag.bifrost` | `errors` | no |
+| `rag.bifrost` | `rag.base` | no |
+| `rag.bifrost` | `rag.config` | no |
 | `result` | `errors` | no |
 | `routing` | `routing.architecture` | no |
 | `routing` | `routing.availability` | no |
