@@ -1,6 +1,6 @@
 # 02 — Roadmap Crosswalk, HG-H006 Policy Amendment Draft, and Version Conflict
 
-**Source:** Team T2 (crosswalk + policy), verified against the recon worktree at 4cfb31a and the live main ref (ls-remote) on 2026-12-16. Full evidence in hidden_files/recon-t2-crosswalk-policy.md. RECON ONLY — nothing here is applied; §2 is a DRAFT for owner ratification.
+**Source:** Team T2 (crosswalk + policy), verified against the recon worktree at 4cfb31a and the live main ref (ls-remote) on 2026-12-16. Full evidence in hidden_files/recon-t2-crosswalk-policy.md. RECON record. §2 was RATIFIED by the owner on 2026-12-16 and enacted as Amendment A1 to CLEAN_ROOM.md (see docs/adr/ADR-002); the text below is preserved as ratified.
 
 **Verdict vocabulary:** VERIFIED (artifact + execution evidence) · PARTIAL · NOT EXAMINED · BLOCKED · SUPERSEDED.
 
@@ -41,9 +41,9 @@ T1–T6 **VERIFIED** (HG-T1 resident protocol; HG-T2 selective backend; HG-T3 RA
 | O2 Stub scan | **PASS** | only 10 TODO/NotImplemented hits in 9 files across 482 modules |
 | O3–O5 | VERIFIED/PARTIAL per T2 file | duplication map: 13 Heimdallr slice groups map onto existing systems (contracts, routing, chaos/resilience, security/privacy, doctor, plugins, config, autotune, observability, evlab, memory/RAG/ledger, agents/reflex/server, SDKs). `compat.py` is internal-only; `grep -rli 'jev'` returns **zero files** — Jev interoperability work is genuinely new, not duplication |
 
-## 2. HG-H006 — Policy Amendment DRAFT (not applied)
+## 2. HG-H006 — Policy Amendment A1 (ratified and enacted 2026-12-16)
 
-> ### DRAFT — FOR OWNER RATIFICATION — NOT IN FORCE
+> ### AMENDMENT A1 — RATIFIED 2026-12-16 BY OWNER ORDER — IN FORCE (enacted in CLEAN_ROOM.md)
 >
 > **Amendment A1 to CLEAN_ROOM.md — Interoperability and Compatibility (Heimdallr's Watch, 2026-12-16)**
 >
