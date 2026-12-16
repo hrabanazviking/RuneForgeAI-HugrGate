@@ -1,9 +1,10 @@
 # Deployment guide
 
 How to run HugrGate as a production service. Platform-specific
-packaging lives in its own docs: `deploy/docker/` (slice 446),
-`deploy/systemd/` (slice 447), Windows (slice 448), macOS
-launchd (slice 449).
+packaging lives in its own docs: `deploy/systemd/` (slice 447),
+Windows (slice 448), macOS launchd (slice 449). Docker packaging
+was removed by owner order on 2026-12-16; native installation is
+the supported path.
 
 ## 1. Install
 
