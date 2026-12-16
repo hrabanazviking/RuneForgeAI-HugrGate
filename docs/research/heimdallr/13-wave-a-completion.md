@@ -25,3 +25,26 @@ Deliverable 01 §6 stands (package layering, extras map, transitive-risk notes) 
 ## HG-H006 — Policy revision — **PASS (ratified and enacted before Wave A)**
 
 Amendment A1 is in force in `CLEAN_ROOM.md` (original text preserved below the amendment) and recorded as `docs/adr/ADR-002-heimdallr-interoperability-amendment.md`, ratified by the owner's direct order of 2026-12-16 ("the policy amendment becomes what this newest document says"). The separate legal/licensing track is Decision D6 as ruled: Jev/System One first, house crews, per-API-version gates under A1 §4 — no exact-compatibility claim ships ahead of it. Both ADR files verified present at this head.
+
+## HG-H007 — Viking inventory — **PASS with the reproduction leg recorded as BLOCKED**
+
+Deliverable 04 is the inventory and stands: the incumbent "Viking LLM" is an Ollama rename of `tripolskypetr/gemma4-uncensored-aggressive` (Modelfile FROM + `num_ctx 16000`; no adapter, no training, no model card, no license record), weights blob sha256 `c9213a33b16d513482790bb7092243f783a450e35f7deca584a41e0470afdb97`, existing only in purplelongship's Ollama store. Integration code: `model_backend.py`'s Viking default is dangling; the live resident's judge is stock FLM `gemma4-it:e2b` (proven by a live call at recon). The gate's reproduction leg — reproduce the existing local Viking decision path — is **BLOCKED, recorded not waved**: at recon the purplelongship Ollama server was down and the artifact exists nowhere else; Wave A's work site is purpleraider and the resident tree is out of bounds. **Preservation (HG-H101) is therefore the wave's loudest open item**: deliverable 06 already assigns it to Wave A urgency — the artifact is one disk failure from gone — and it needs a purplelongship action outside this wave's site orders (see open items).
+
+## HG-H009 — Maturity and debt ledger — **PASS**
+
+The ledger is deliverable 01 §§3+7 as extended by this wave: recon defect ledger (plugins.py:125 constructor escape; discovery-imports-plugins; errors.py `__all__` — 31 of 95 unexported, re-counted; Doctor-vs-resident failure; unauthenticated servers; egress absent; ledger has no deletion API), the two decision-path divergences (HG-H003), and Wave A's own WA-D2…WA-D5 (deliverable 10 §4): ten environment-sensitive availability tests needing isolation, the environment-stamped deplat manifest, 94 ruff findings, 11 mypy errors in 6 files. Every entry carries an exact location and a repro or measurement. Priorities: (1) HG-H101 preservation; (2) plugin containment (S-A4 second half → HG-H072); (3) WA-D2 test isolation, which is what stands between the pinned env and a green suite; (4) ruff/mypy cleanup as ledger slices. Deletions are **not** approved by this ledger — the owner approves deletions separately (roadmap gate), and none was taken in Wave A.
+
+## HG-H008 — Workload baseline — **PASS (synthetic leg); consented leg NOT EXAMINED**
+
+Banked earlier in this wave: the versioned synthetic corpus v1 (44 cases; binary/categorical/ordinal/multilabel/numeric/uncertainty/failure; short and long contexts) with manifest and driver suite — see `tests/workloads/` and `tests/test_workloads_v1.py`. The gate's consented RuneForgeAI workload leg is **NOT EXAMINED**: no collection/sanitization mechanism for real decision workloads exists yet, and none was improvised from the resident's ledger (its contents are the owner's judgment data). Recorded as a Campaign 01 remainder for a later wave with an approved collection design.
+
+## HG-H010 — Baseline release gate — **FAIL, archived as failure (deliverable 10)**
+
+The pinned-environment re-baseline is deliverable 10: 5,967 passed / 13 failed / 2 skipped, every failure classified (WA-D1 fixed in-wave; WA-D2–D5 recorded). No roadmap work was credited against the old baseline; all Wave A verdicts above cite this re-baseline or evidence re-verified at the current head.
+
+## Wave A open items (handed up, none blocking Wave B's start on the freeze)
+
+1. **HG-H101 preservation (urgent)** — copy the purplelongship Viking blob + manifests + Modelfile with deliverable-04 hashes to durable storage. Needs a purplelongship action; outside Wave A's site orders.
+2. **Plugin containment fix (S-A4 second half)** — deliverable 06 places it in Wave A's serialized gates; Wave A's executed orders covered H001–H010 + freeze, so it is recorded here as planned-but-not-executed rather than silently absorbed. It must land before any plugin work anywhere (HG-H072's precondition).
+3. **WA-D2 test isolation** — the ten availability tests; the pinned env cannot go green until they are isolated or honestly skipped by install state.
+4. **Consented workload collection design** (HG-H008 remainder).
