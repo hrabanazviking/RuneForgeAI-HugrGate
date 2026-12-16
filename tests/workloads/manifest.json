@@ -1,0 +1,20 @@
+{
+  "authored": "2026-12-16, Wave A (HG-H008)",
+  "by_category": {
+    "binary": 8,
+    "categorical": 8,
+    "failure": 6,
+    "multilabel": 6,
+    "numeric": 6,
+    "ordinal": 6,
+    "uncertainty": 4
+  },
+  "context_lengths": {
+    "long": 17,
+    "short": 27
+  },
+  "name": "hugrgate-synthetic-workloads",
+  "provenance": "Fully synthetic, authored for this baseline. No production or consented workload data is included; consented RuneForgeAI workloads remain NOT EXAMINED (no collection mechanism exists yet).",
+  "total": 44,
+  "version": "1.0"
+}
