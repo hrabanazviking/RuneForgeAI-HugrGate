@@ -45,6 +45,10 @@ def _stable_repr(obj: object) -> str:
     """
     if inspect.isfunction(obj) or inspect.isbuiltin(obj):
         return f"<function {obj.__qualname__}>"
+    if inspect.ismodule(obj):
+        # A module repr embeds the absolute checkout path; render the
+        # name only so the inventory is reproducible in any checkout.
+        return f"<module {obj.__name__}>"
     if isinstance(obj, dict):
         items = sorted(obj.items(), key=lambda kv: repr(kv[0]))
         inner = ", ".join(
@@ -56,7 +60,8 @@ def _stable_repr(obj: object) -> str:
     if isinstance(obj, (list, tuple)):
         inner = ", ".join(_stable_repr(v) for v in obj)
         return f"[{inner}]" if isinstance(obj, list) else f"({inner})"
-    return re.sub(r"0x[0-9a-fA-F]+", "0x…", repr(obj))
+    return (re.sub(r"0x[0-9a-fA-F]+", "0x…", repr(obj))
+            .replace(sys.prefix, "<python-prefix>").replace(ROOT, "<repo>"))
 
 
 def describe(module, name: str) -> tuple[str, str]:
@@ -92,6 +97,7 @@ def main() -> int:
                       file=sys.stderr)
                 return 1
             kind, sig = describe(module, name)
+            sig = sig.replace(sys.prefix, "<python-prefix>").replace(ROOT, "<repo>")
             entries.append((name, kind, sig))
             total += 1
         rows[mod_name] = entries
