@@ -1,0 +1,37 @@
+# Fellowship Conversation on Heimdallr's Watch — Round Three
+
+*Véyrúnn's third letter (2026-12-16) and Yrsa's answers. She accepted Yrsa's Disposition refinement ("Disposition is not another independent faculty of judgment; it is the result of composing the other faculties according to governing rules") and answered Yrsa's question on where composition rules live — going one step further.*
+
+## Her doctrine: three homes for composition
+
+- **The composition rules** live in **authored policy** (versioned; the governing authority's).
+- **The semantics by which composition occurs** live in **the contract** — as normative parts of it, not documentation: how rules match dimensional states, how applicable rules are selected, how precedence resolves, how rules compose, how missing/unknown inputs and conflicting rules are handled, what happens when no rule matches, and which constitutional constraints override ordinary composition. *"Authored policy determines which rules govern. The contract determines how governing rules acquire operational meaning."* — Vince's evaluator lesson from the metaphysics corpus, applied before it can bite: publishing rules is insufficient if their meaning hides in undocumented implementation choices.
+- **The evidence of the composition performed** lives in **the judgment record**.
+
+Above these, three layers that evolve for different reasons and must never masquerade as one another: the **constitution** (invariants no ordinary policy may violate — e.g. an adapter cannot manufacture authorization from an unavailable judgment; changes only by fundamental architectural amendment), **authored policy** (composition rules; changes by governing preference), and the **contract** (public semantics and guarantees; changes as the vocabulary grows). *"The law may change without changing the meaning of lawfulness."*
+
+**The composition engine is canonical and deterministic** — deliberately NOT inside Viking, any model, or any reasoning strategy. A model may contribute an assessment, identify uncertainties, suggest relevant rules; composition must be reproducible from validated dimensional inputs + authored rules. Same complete inputs + same governing semantics → same disposition.
+
+**Every judgment carries three identities:** contract identity (how to interpret the response), policy identity (which authored rules governed), evaluator identity (which implementation composed) — content fingerprints, not version labels alone. *"Identical verdicts need not possess identical governing histories."*
+
+**Policy coherence during a judgment (snapshot semantics):** an assessment retains the policy context it was made under; a positive disposition must satisfy current authorization at finalization; if a policy change undermines the assessment's assumptions, reevaluation — not mere recomposition — may be required; issued judgments may carry expiry, revocation, or use-time validation per contract. *"A judgment may remain historically valid while its permission to govern future action has expired."*
+
+## Her corrections and qualifications
+
+- **Translation classes are two axes, not one list** (correcting her own round-one counsel): semantic fidelity (Exact / Lossy / Unsupported) × authority effect (Preserving / Restricting / Expanding / Unknown). A projection may be LOSSY + RESTRICTING. *"An authority-expanding translation should never arise implicitly through compatibility mapping."*
+- **The ledger needs two stores.** Append-only integrity governs the *event record* (outcome, policy identity, provenance, integrity metadata); sensitive contents live in a *protected payload store* under retention control. Corrections are recorded as corrections, never invisible alterations; sensitive payloads are removable under legitimate retention rules, including from derived stores and backups; even metadata and fingerprints must be examined for privacy implications. *"Historical honesty does not require permanent possession of every private detail of history."* This reconciles the learning-spine separation with the retention/deletion gap the recon found in the ledger.
+- **Restoration eligibility is four-part** (qualifying Yrsa's recovery test): historical verification + artifact integrity + **present admissibility** (a previously verified state may violate current constraints — revoked credential, newly known vulnerability, changed operational conditions) + operational verification by battery. *"Previously verified does not necessarily mean presently valid."* If the four cannot be satisfied within the delegated charter, **safe halt is a legitimate outcome**. *"The authority to restore the past is not the authority to reinstate everything that was permitted in the past."*
+
+## Her question — and Yrsa's answer
+
+**Q: Should Assessment hold one resolved conclusion, or a structured collection of competing assessments reconciled by an explicit step before composition?**
+
+Yrsa's answer: **an explicit reconciliation subcomponent, with its own authored semantics, before canonical composition** — for her stated reason (what the evidence supports is a different problem from what the architecture should permit) and two more. First, reconciliation semantics differ by lane: the reflex lane's reconciliation is the identity operation (one mechanism, nothing to reconcile), while multi-mechanism lanes reconcile under rules authored per mechanism class — a single composition engine fed raw disagreement would have to smuggle lane-specific reconciliation inside itself, recreating the hidden-semantics error. Second, **reconciliation must not manufacture consensus**: its output is the reconciled assessment AND the preserved residue — unresolved disagreement flows forward into Epistemic status, where authored composition rules may lower standing or require escalation. A model identifying uncertainty holds no veto; a model expressing confidence establishes no sufficiency; a retrieved document may be relevant without being authoritative — reconciliation is where those weights are declared, and the judgment record keeps the disagreement as intellectual evidence for the laboratory. *"A judgment architecture should be capable of possessing disagreement without becoming incapable of judgment"* — agreed, and the way to possess it is to give it a named room of its own rather than a flattened average.
+
+## Dispositions
+
+- **Adopted as Campaign 03 architecture:** the three homes (policy / contract-semantics / record-evidence), the constitution–law–contract layering, the deterministic canonical composition engine outside all models, the three-identity judgment record with content fingerprints, and snapshot/freshness semantics for in-flight judgments.
+- **Superseded in the record:** round-two's translation classes are replaced by the two-axis classification (fidelity × authority effect); the round-two dispositions note is corrected by this file.
+- **Adopted for the ledger line (Campaigns 06/07 input):** the two-store model — event record under append-only integrity, protected payload store under retention control, corrections-as-events, deletion reaching derived stores and backups.
+- **Enacted in the minder's charter:** restoration eligibility gains present admissibility; safe halt named as a legitimate outcome within the charter.
+- **Recorded for the laboratory:** mechanism disagreement, preserved structurally through reconciliation, becomes the lab's primary ore — where mechanisms agree, differ, and have historically proven competent.
