@@ -24,7 +24,7 @@ Design rules, enforced in code:
 Stdlib only. Plain local file - no service form assumed.
 """
 from __future__ import annotations
-import hashlib, json, os, threading, time
+import hashlib, json, math, os, threading, time
 from collections.abc import Mapping
 __all__ = ['JudgmentLedger', 'LedgerError', 'canonical_digest', 'verdict_digest_of']
 
@@ -55,6 +55,11 @@ class JudgmentLedger:
                 raise RuntimeError(f'refusing to extend corrupt ledger {self.path}: {why}')
     # -- file layer ----------------------------------------------------
     def _read_all(self):
+        # Forge 2026-12-16: a ledger whose file was never created (no
+        # record accepted yet) reads as empty, so verify() works on it
+        # instead of raising FileNotFoundError.
+        if not os.path.exists(self.path):
+            return []
         out = []
         with open(self.path, 'r', encoding='utf-8') as fh:
             for n, line in enumerate(fh, 1):
@@ -89,9 +94,20 @@ class JudgmentLedger:
             raise ValueError('verdict must be an object')
         if not basis:
             raise ValueError('every judgment must record its basis')
+        # Forge 2026-12-16: a non-finite, negative or bool latency used to be
+        # written verbatim, emitting non-standard JSON (NaN/Infinity tokens)
+        # into the JSONL ledger that strict parsers cannot read back.
+        if isinstance(latency_ms, bool):
+            raise ValueError('latency_ms must be a finite, non-negative number')
+        try:
+            latency_value = float(latency_ms)
+        except (TypeError, ValueError) as e:
+            raise ValueError('latency_ms must be a finite, non-negative number') from e
+        if not math.isfinite(latency_value) or latency_value < 0:
+            raise ValueError('latency_ms must be a finite, non-negative number')
         with self._lock:
             prev = self._entries[-1]['record_hash'] if self._entries else ''
-            entry = {'seq': len(self._entries), 'timestamp': time.time(), 'kind': str(kind), 'slice': slice_id, 'basis': str(basis), 'inputs_digest': canonical_digest(inputs), 'verdict': json.loads(_canonical(verdict)), 'verdict_digest': verdict_digest_of(verdict), 'latency_ms': round(float(latency_ms), 3), 'model_used': bool(model_used), 'prev_hash': prev}
+            entry = {'seq': len(self._entries), 'timestamp': time.time(), 'kind': str(kind), 'slice': slice_id, 'basis': str(basis), 'inputs_digest': canonical_digest(inputs), 'verdict': json.loads(_canonical(verdict)), 'verdict_digest': verdict_digest_of(verdict), 'latency_ms': round(latency_value, 3), 'model_used': bool(model_used), 'prev_hash': prev}
             entry['record_hash'] = _entry_hash(entry)
             parent = os.path.dirname(os.path.abspath(self.path))
             os.makedirs(parent, exist_ok=True)
