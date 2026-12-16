@@ -24,6 +24,14 @@
       "kind": "class",
       "sig": "(message: 'str' = '', **details: 'Any')"
     },
+    "ClaimAssessment": {
+      "kind": "class",
+      "sig": "(claim: 'str', questions: 'tuple[ClaimQuestion, ...]') -> None"
+    },
+    "ClaimQuestion": {
+      "kind": "class",
+      "sig": "(key: 'str', question: 'str', answer: 'str | None' = None) -> None"
+    },
     "DecisionPolicy": {
       "kind": "class",
       "sig": "(minimum_probability: 'float' = 0.0, maximum_latency_ms: 'float | None' = None, remote_inference: 'bool' = False, allowed_backends: 'list[str] | None' = None, preferred_backends: 'list[str] | None' = None, fallback_behavior: 'str' = 'abstain', privacy_class: 'str' = 'standard', max_cost: 'float | None' = None, review_band: 'tuple | None' = None) -> None"
@@ -67,6 +75,10 @@
     "TimeoutError": {
       "kind": "class",
       "sig": "(message: 'str' = '', **details: 'Any')"
+    },
+    "put_claim_through_the_test": {
+      "kind": "function",
+      "sig": "(claim: 'str | None', *, who: 'str | None' = None, harm: 'str | None' = None, mechanism: 'str | None' = None, likelihood_severity: 'str | None' = None) -> 'ClaimAssessment'"
     }
   },
   "hugrgate.abstain": {
@@ -2931,6 +2943,24 @@
       "sig": ""
     }
   },
+  "hugrgate.claimtest": {
+    "CLAIM_QUESTIONS": {
+      "kind": "constant",
+      "sig": ""
+    },
+    "ClaimAssessment": {
+      "kind": "class",
+      "sig": "(claim: 'str', questions: 'tuple[ClaimQuestion, ...]') -> None"
+    },
+    "ClaimQuestion": {
+      "kind": "class",
+      "sig": "(key: 'str', question: 'str', answer: 'str | None' = None) -> None"
+    },
+    "put_claim_through_the_test": {
+      "kind": "function",
+      "sig": "(claim: 'str | None', *, who: 'str | None' = None, harm: 'str | None' = None, mechanism: 'str | None' = None, likelihood_severity: 'str | None' = None) -> 'ClaimAssessment'"
+    }
+  },
   "hugrgate.cli": {
     "build_parser": {
       "kind": "function",
@@ -4483,6 +4513,52 @@
     "HugrGate": {
       "kind": "class",
       "sig": "(registry: 'BackendRegistry | None' = None)"
+    }
+  },
+  "hugrgate.corpus": {
+    "AbuseForm": {
+      "kind": "class",
+      "sig": "(name: 'str', honest_words: 'str') -> None"
+    },
+    "ClassicalDefinition": {
+      "kind": "class",
+      "sig": "(source: 'str', text: 'str') -> None"
+    },
+    "CorpusDocument": {
+      "kind": "class",
+      "sig": "(name: 'str', title: 'str', text: 'str', sections: 'tuple[CorpusSection, ...]') -> None"
+    },
+    "CorpusSection": {
+      "kind": "class",
+      "sig": "(heading: 'str', level: 'int', text: 'str') -> None"
+    },
+    "abuse_catalogue": {
+      "kind": "function",
+      "sig": "() -> 'tuple[AbuseForm, ...]'"
+    },
+    "classical_definitions": {
+      "kind": "function",
+      "sig": "() -> 'tuple[ClassicalDefinition, ...]'"
+    },
+    "definition_essay": {
+      "kind": "function",
+      "sig": "() -> 'CorpusDocument'"
+    },
+    "four_questions": {
+      "kind": "function",
+      "sig": "() -> 'tuple[tuple[str, str], ...]'"
+    },
+    "honest_word_table": {
+      "kind": "function",
+      "sig": "() -> 'tuple[tuple[str, str], ...]'"
+    },
+    "load_safety_corpus": {
+      "kind": "constant",
+      "sig": ""
+    },
+    "not_a_safety_claim_note": {
+      "kind": "function",
+      "sig": "() -> 'str'"
     }
   },
   "hugrgate.daemon": {
@@ -7575,7 +7651,7 @@
     },
     "read_runtime_dependencies": {
       "kind": "function",
-      "sig": "(pyproject: 'str | Path' = PosixPath('/home/volmarr/forges/hugrgate-flm/pyproject.toml')) -> 'tuple[DepRequirement, ...]'"
+      "sig": "(pyproject: 'str | Path' = PosixPath('/home/volmarr/hugrgate-consolidation/pyproject.toml')) -> 'tuple[DepRequirement, ...]'"
     },
     "render_min_requirements": {
       "kind": "function",
@@ -7583,7 +7659,7 @@
     },
     "scan_deprecated_api": {
       "kind": "function",
-      "sig": "(root: 'str | Path' = PosixPath('/home/volmarr/forges/hugrgate-flm')) -> 'tuple[tuple[str, int, str], ...]'"
+      "sig": "(root: 'str | Path' = PosixPath('/home/volmarr/hugrgate-consolidation')) -> 'tuple[tuple[str, int, str], ...]'"
     },
     "version_key": {
       "kind": "function",
@@ -7635,7 +7711,7 @@
     },
     "load_manifest": {
       "kind": "function",
-      "sig": "(path: 'str | Path' = PosixPath('/home/volmarr/forges/hugrgate-flm/release/freeze.toml')) -> 'FreezeManifest'"
+      "sig": "(path: 'str | Path' = PosixPath('/home/volmarr/hugrgate-consolidation/release/freeze.toml')) -> 'FreezeManifest'"
     }
   },
   "hugrgate.gauntlet.fuzz": {
@@ -7853,7 +7929,7 @@
     },
     "validate_matrix": {
       "kind": "function",
-      "sig": "(repo_root: 'str | Path' = PosixPath('/home/volmarr/forges/hugrgate-flm')) -> 'MatrixReport'"
+      "sig": "(repo_root: 'str | Path' = PosixPath('/home/volmarr/hugrgate-consolidation')) -> 'MatrixReport'"
     }
   },
   "hugrgate.gauntlet.racehunt": {
@@ -7978,6 +8054,40 @@
     "run_inspect": {
       "kind": "function",
       "sig": "(url: 'str | None' = None) -> 'int'"
+    }
+  },
+  "hugrgate.judge_client": {
+    "JudgeClient": {
+      "kind": "class",
+      "sig": "(url: 'str | None' = None, timeout: 'float | None' = None) -> 'None'"
+    },
+    "STATE_CHAR_CAP": {
+      "kind": "constant",
+      "sig": ""
+    },
+    "build_judge_payload": {
+      "kind": "function",
+      "sig": "(state: 'dict[str, Any]', spec: 'dict[str, Any]') -> 'dict[str, Any]'"
+    },
+    "judge_timeout": {
+      "kind": "function",
+      "sig": "() -> 'float'"
+    },
+    "judge_url": {
+      "kind": "function",
+      "sig": "() -> 'str'"
+    },
+    "parse_bool_value": {
+      "kind": "function",
+      "sig": "(value: 'Any') -> 'bool | None'"
+    },
+    "route_of": {
+      "kind": "function",
+      "sig": "(res: 'dict[str, Any] | None') -> 'str'"
+    },
+    "shape_state": {
+      "kind": "function",
+      "sig": "(state: 'dict[str, Any]', cap: 'int' = 2000) -> 'dict[str, Any]'"
     }
   },
   "hugrgate.judgment_ledger": {
@@ -9847,6 +9957,82 @@
     "ProvenanceStore": {
       "kind": "class",
       "sig": "(max_records: 'int | None' = None)"
+    }
+  },
+  "hugrgate.rag": {
+    "BifrostProvider": {
+      "kind": "class",
+      "sig": "(config: 'RagConfig', *, client: 'httpx.Client | None' = None) -> 'None'"
+    },
+    "ChunkText": {
+      "kind": "class",
+      "sig": "(chunk_id: 'int', doc_id: 'int', title: 'str', source_path: 'str', text: 'str', chunk_index: 'int' = 0, content_type: 'str' = '') -> None"
+    },
+    "EvidenceHit": {
+      "kind": "class",
+      "sig": "(doc_id: 'int', chunk_id: 'int', title: 'str', source_path: 'str', score: 'float', snippet: 'str') -> None"
+    },
+    "EvidenceResult": {
+      "kind": "class",
+      "sig": "(query: 'str', hits: 'tuple[EvidenceHit, ...]', search_mode: 'str', degraded: 'bool', connection: 'str', from_cache: 'bool' = False, latency_ms: 'float' = 0.0) -> None"
+    },
+    "KnowledgeBaseStats": {
+      "kind": "class",
+      "sig": "(documents: 'int', chunks: 'int') -> None"
+    },
+    "KnowledgeProvider": {
+      "kind": "class",
+      "sig": "(*args, **kwargs)"
+    },
+    "RagConfig": {
+      "kind": "class",
+      "sig": "(base_url: 'str', read_token: 'str', connection: 'str' = 'standard', min_score: 'float | None' = None, timeout_s: 'float' = 5.0, default_k: 'int' = 3, cache_ttl_s: 'float' = 60.0, cache_max_entries: 'int' = 256) -> None"
+    },
+    "load_rag_config": {
+      "kind": "function",
+      "sig": "(env: 'Mapping[str, str] | None' = None, *, env_file: 'str | Path | None' = None) -> 'RagConfig | None'"
+    }
+  },
+  "hugrgate.rag.base": {
+    "ChunkText": {
+      "kind": "class",
+      "sig": "(chunk_id: 'int', doc_id: 'int', title: 'str', source_path: 'str', text: 'str', chunk_index: 'int' = 0, content_type: 'str' = '') -> None"
+    },
+    "EvidenceHit": {
+      "kind": "class",
+      "sig": "(doc_id: 'int', chunk_id: 'int', title: 'str', source_path: 'str', score: 'float', snippet: 'str') -> None"
+    },
+    "EvidenceResult": {
+      "kind": "class",
+      "sig": "(query: 'str', hits: 'tuple[EvidenceHit, ...]', search_mode: 'str', degraded: 'bool', connection: 'str', from_cache: 'bool' = False, latency_ms: 'float' = 0.0) -> None"
+    },
+    "KnowledgeBaseStats": {
+      "kind": "class",
+      "sig": "(documents: 'int', chunks: 'int') -> None"
+    },
+    "KnowledgeProvider": {
+      "kind": "class",
+      "sig": "(*args, **kwargs)"
+    }
+  },
+  "hugrgate.rag.bifrost": {
+    "BifrostProvider": {
+      "kind": "class",
+      "sig": "(config: 'RagConfig', *, client: 'httpx.Client | None' = None) -> 'None'"
+    }
+  },
+  "hugrgate.rag.config": {
+    "RagConfig": {
+      "kind": "class",
+      "sig": "(base_url: 'str', read_token: 'str', connection: 'str' = 'standard', min_score: 'float | None' = None, timeout_s: 'float' = 5.0, default_k: 'int' = 3, cache_ttl_s: 'float' = 60.0, cache_max_entries: 'int' = 256) -> None"
+    },
+    "load_rag_config": {
+      "kind": "function",
+      "sig": "(env: 'Mapping[str, str] | None' = None, *, env_file: 'str | Path | None' = None) -> 'RagConfig | None'"
+    },
+    "parse_env_file": {
+      "kind": "function",
+      "sig": "(path: 'str | Path') -> 'dict[str, str]'"
     }
   },
   "hugrgate.reflex_api": {

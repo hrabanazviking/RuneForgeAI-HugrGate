@@ -80,8 +80,11 @@ def judge_url() -> str:
 
 def judge_timeout() -> float:
     """Default per-call timeout (``HUGRGATE_TIMEOUT_S``, default 4.0)."""
+    raw = os.environ.get("HUGRGATE_TIMEOUT_S")
+    if not raw:
+        return 4.0
     try:
-        return max(0.2, float(os.environ.get("HUGRGATE_TIMEOUT_S", "4.0")))
+        return max(0.2, float(raw))
     except Exception:
         return 4.0
 
