@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -34,6 +35,15 @@ class DecisionResult:
     metadata: dict[str, Any] = field(default_factory=dict)
 
     def __post_init__(self):
+        # Forge 2026-12-16: numeric fields must be real, finite numbers.
+        # Before, NaN/inf/bool latency_ms was accepted (NaN evades the
+        # ``< 0`` check), a bool probability passed as 1.0, and a string
+        # probability/uncertainty escaped as a raw TypeError.
+        for _name, _val in (("probability", self.probability),
+                            ("uncertainty", self.uncertainty),
+                            ("latency_ms", self.latency_ms)):
+            if isinstance(_val, bool) or not isinstance(_val, (int, float))                     or not math.isfinite(_val):
+                raise SpecError(f"{_name} must be a finite number: {_val!r}")
         if not 0.0 <= self.probability <= 1.0:
             raise SpecError(f"probability out of bounds: {self.probability}")
         if not 0.0 <= self.uncertainty <= 1.0:
