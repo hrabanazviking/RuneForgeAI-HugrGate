@@ -17,3 +17,11 @@ Traces stand in deliverable 01 §4 and were re-verified at this head: the native
 ## HG-H004 — Contract freeze — **PASS**
 
 The freeze is deliverable 11, taken at main `df95d26` against the re-baseline: public surface (20 top-level exports; 482 modules / 2,849 names), DecisionResult exactly as it stands (no outcome enum — abstention is `value=None`), SPEC_TYPES with the numeric/multilabel capability gap stated, DecisionPolicy defaults, and the error taxonomy with its known `__all__` defect (95 classes defined, 64 exported, re-counted at this head). Accidental exports are identified there (the 31 unexported error classes are the inverse case: defined-but-unexported). Compatibility regression runs against this snapshot via the gate subset; proposed breaks require owner approval.
+
+## HG-H005 — Dependency map — **PASS**
+
+Deliverable 01 §6 stands (package layering, extras map, transitive-risk notes) and was re-proven at this head from the environment side: the wheel's sole hard dependency is `pyyaml>=6.0`; a clean venv installed from the wheel **imports with no optional ML/server packages present** (deliverable 10 §6) — the gate's base-install requirement holds. Zero circular imports (the import-cycle suite passes inside the re-baseline run). Import cost in the pinned env: `import hugrgate` ≈ 291 ms cumulative (Python 3.13.13, this machine — a measurement of this env, not a budget). Extras are platform-honest: mlx is Apple-only; tensorrt/npu target vendor hardware; neither is installable here and neither is silently required by the base.
+
+## HG-H006 — Policy revision — **PASS (ratified and enacted before Wave A)**
+
+Amendment A1 is in force in `CLEAN_ROOM.md` (original text preserved below the amendment) and recorded as `docs/adr/ADR-002-heimdallr-interoperability-amendment.md`, ratified by the owner's direct order of 2026-12-16 ("the policy amendment becomes what this newest document says"). The separate legal/licensing track is Decision D6 as ruled: Jev/System One first, house crews, per-API-version gates under A1 §4 — no exact-compatibility claim ships ahead of it. Both ADR files verified present at this head.
