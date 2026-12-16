@@ -5,7 +5,7 @@ explicit `__all__` contracts. Re-running on an unchanged tree
 yields byte-identical output; `tests/test_api_inventory.py` enforces
 that this document never drifts from the code.
 
-**Modules:** 474 · **public names:** 2801
+**Modules:** 480 · **public names:** 2837
 
 ## API stability policy
 
@@ -2108,6 +2108,18 @@ that this document never drifts from the code.
 | `main` | function | `(argv: 'list[str] | None' = None) -> 'int'` |
 | `serve_forever` | function | `(config: 'DaemonConfig | None' = None) -> 'None'` |
 
+### `hugrgate.decision_server`
+
+| Name | Kind | Signature / value |
+|---|---|---|
+| `DEFAULT_HOST` | constant | `'127.0.0.1'` |
+| `DEFAULT_PORT` | constant | `8387` |
+| `DecisionServer` | class | `(host: 'str' = '127.0.0.1', port: 'int' = 8387, gate: 'HugrGate | None' = None, ledger_path: 'str | None' = None) -> 'None'` |
+| `KeywordBackend` | class | `()` |
+| `UniformBackend` | class | `()` |
+| `build_gate` | function | `() -> 'HugrGate'` |
+| `main` | function | `(argv: 'list[str] | None' = None) -> 'int'` |
+
 ### `hugrgate.drift`
 
 | Name | Kind | Signature / value |
@@ -3180,9 +3192,9 @@ that this document never drifts from the code.
 
 | Name | Kind | Signature / value |
 |---|---|---|
-| `DEFAULT_PYPROJECT` | constant | `PosixPath('/home/volmarr/hugrgate-claimtest/pyproject.toml')` |
+| `DEFAULT_PYPROJECT` | constant | `PosixPath('/home/volmarr/hugrgate-consolidation/pyproject.to` |
 | `DEPRECATED_PATTERNS` | constant | `(('\\byaml\\.load\\s*\\(', 'yaml.load() without Loader (use ` |
-| `REPO_ROOT` | constant | `PosixPath('/home/volmarr/hugrgate-claimtest')` |
+| `REPO_ROOT` | constant | `PosixPath('/home/volmarr/hugrgate-consolidation')` |
 | `DepReport` | class | `(statuses: 'tuple[DepStatus, ...]') -> None` |
 | `DepRequirement` | class | `(name: 'str', minimum: 'str | None') -> None` |
 | `DepStatus` | class | `(name: 'str', minimum: 'str | None', installed: 'str | None', ok: 'bool', reason: 'str') -> None` |
@@ -3190,9 +3202,9 @@ that this document never drifts from the code.
 | `installed_version` | function | `(name: 'str') -> 'str | None'` |
 | `latest_audit` | function | `(deps: 'tuple[DepRequirement, ...] | None' = None) -> 'dict[str, dict[str, str | bool | None]]'` |
 | `parse_requirement` | function | `(spec: 'str') -> 'DepRequirement'` |
-| `read_runtime_dependencies` | function | `(pyproject: 'str | Path' = PosixPath('/home/volmarr/hugrgate-claimtest/pyproject.toml')) -> 'tuple[DepRequirement, ...]'` |
+| `read_runtime_dependencies` | function | `(pyproject: 'str | Path' = PosixPath('/home/volmarr/hugrgate-consolidation/pyproject.toml')) -> 'tuple[DepRequirement, ...]'` |
 | `render_min_requirements` | function | `(deps: 'tuple[DepRequirement, ...] | None' = None) -> 'str'` |
-| `scan_deprecated_api` | function | `(root: 'str | Path' = PosixPath('/home/volmarr/hugrgate-claimtest')) -> 'tuple[tuple[str, int, str], ...]'` |
+| `scan_deprecated_api` | function | `(root: 'str | Path' = PosixPath('/home/volmarr/hugrgate-consolidation')) -> 'tuple[tuple[str, int, str], ...]'` |
 | `version_key` | function | `(version: 'str') -> 'tuple[int, ...]'` |
 | `write_min_requirements` | function | `(path: 'str | Path') -> 'Path'` |
 
@@ -3207,14 +3219,14 @@ that this document never drifts from the code.
 
 | Name | Kind | Signature / value |
 |---|---|---|
-| `DEFAULT_MANIFEST_PATH` | constant | `PosixPath('/home/volmarr/hugrgate-claimtest/release/freeze.t` |
+| `DEFAULT_MANIFEST_PATH` | constant | `PosixPath('/home/volmarr/hugrgate-consolidation/release/free` |
 | `ChangeRequest` | class | `(kind: 'str', description: 'str', touches_public_api: 'bool' = False, adds_dependency: 'bool' = False, waiver_id: 'str | None' = None) -> None` |
 | `FreezeManifest` | class | `(version: 'str', frozen_at: 'str', allowed_kinds: 'frozenset[str]', waivers: 'tuple[Waiver, ...]' = ()) -> None` |
 | `FreezeVerdict` | class | `(verdict: 'VerdictKind', reasons: 'tuple[str, ...]' = ()) -> None` |
 | `Waiver` | class | `(id: 'str', change: 'str', reason: 'str', approved_by: 'str') -> None` |
 | `check_public_api_growth` | function | `(baseline: 'set[str] | frozenset[str]', current: 'set[str] | frozenset[str]') -> 'dict[str, Any]'` |
 | `evaluate` | function | `(change: 'ChangeRequest', manifest: 'FreezeManifest') -> 'FreezeVerdict'` |
-| `load_manifest` | function | `(path: 'str | Path' = PosixPath('/home/volmarr/hugrgate-claimtest/release/freeze.toml')) -> 'FreezeManifest'` |
+| `load_manifest` | function | `(path: 'str | Path' = PosixPath('/home/volmarr/hugrgate-consolidation/release/freeze.toml')) -> 'FreezeManifest'` |
 
 ### `hugrgate.gauntlet.fuzz`
 
@@ -3295,12 +3307,12 @@ that this document never drifts from the code.
 
 | Name | Kind | Signature / value |
 |---|---|---|
-| `REPO_ROOT` | constant | `PosixPath('/home/volmarr/hugrgate-claimtest')` |
+| `REPO_ROOT` | constant | `PosixPath('/home/volmarr/hugrgate-consolidation')` |
 | `SUPPORTED_MINORS` | constant | `((3, 10), (3, 11), (3, 12), (3, 13))` |
 | `MatrixReport` | class | `(requires_python: 'str', min_minor: 'tuple[int, int]', matrix: 'tuple[tuple[int, int], ...]', files_checked: 'int', syntax_failures: 'tuple[str, ...]') -> None` |
 | `check_syntax_compat` | function | `(root: 'str | Path', min_minor: 'tuple[int, int]') -> 'tuple[int, tuple[str, ...]]'` |
 | `read_requires_python` | function | `(pyproject: 'str | Path') -> 'str'` |
-| `validate_matrix` | function | `(repo_root: 'str | Path' = PosixPath('/home/volmarr/hugrgate-claimtest')) -> 'MatrixReport'` |
+| `validate_matrix` | function | `(repo_root: 'str | Path' = PosixPath('/home/volmarr/hugrgate-consolidation')) -> 'MatrixReport'` |
 
 ### `hugrgate.gauntlet.racehunt`
 
@@ -3368,6 +3380,15 @@ that this document never drifts from the code.
 |---|---|---|
 | `InspectSession` | class | `(url: 'str | None' = None) -> 'None'` |
 | `run_inspect` | function | `(url: 'str | None' = None) -> 'int'` |
+
+### `hugrgate.judgment_ledger`
+
+| Name | Kind | Signature / value |
+|---|---|---|
+| `JudgmentLedger` | class | `(path)` |
+| `LedgerError` | class | — |
+| `canonical_digest` | function | `(obj)` |
+| `verdict_digest_of` | function | `(verdict)` |
 
 ### `hugrgate.ladder`
 
@@ -3724,6 +3745,18 @@ that this document never drifts from the code.
 | `InstantBackend` | class | `()` |
 | `MillionResult` | class | `(n: 'int', seed: 'int', state_pool_size: 'int', elapsed_s: 'float', decisions_per_s: 'float', latency_p50_us: 'float', latency_p95_us: 'float', latency_p99_us: 'float', latency_max_us: 'float', errors: 'int', rss_before_mb: 'float | None', rss_after_mb: 'float | None') -> None` |
 | `run_million` | function | `(n: 'int' = 1000000, *, seed: 'int' = 299, state_pool_size: 'int' = 1000, progress_every: 'int' = 100000, sample_every: 'int' = 100) -> 'MillionResult'` |
+
+### `hugrgate.model_backend`
+
+| Name | Kind | Signature / value |
+|---|---|---|
+| `CONFIDENCE_THRESHOLD` | constant | `0.55` |
+| `MARGIN_THRESHOLD` | constant | `0.2` |
+| `UNCALIBRATED_CONFIDENCE` | constant | `0.6` |
+| `OllamaEngine` | class | `(model: 'str' = 'gemma4viking4b:latest', base_url: 'str' = 'http://127.0.0.1:11434', timeout_s: 'float' = 60.0)` |
+| `SelectiveModelBackend` | class | `(primary: 'Backend | None' = None, model_backend: 'LLMBackend | None' = None)` |
+| `build_model_backend` | function | `(model: 'str' = 'gemma4viking4b:latest', base_url: 'str' = 'http://127.0.0.1:11434') -> 'LLMBackend'` |
+| `needs_model` | function | `(result: 'DecisionResult') -> 'bool'` |
 
 ### `hugrgate.models`
 
@@ -4253,6 +4286,14 @@ that this document never drifts from the code.
 | `load_rag_config` | function | `(env: 'Mapping[str, str] | None' = None, *, env_file: 'str | Path | None' = None) -> 'RagConfig | None'` |
 | `parse_env_file` | function | `(path: 'str | Path') -> 'dict[str, str]'` |
 
+### `hugrgate.reflex_api`
+
+| Name | Kind | Signature / value |
+|---|---|---|
+| `ReflexRegistry` | class | `(consumer='verdandi')` |
+| `ReflexError` | class | — |
+| `payload_digest` | function | `(payload)` |
+
 ### `hugrgate.result`
 
 | Name | Kind | Signature / value |
@@ -4754,6 +4795,21 @@ that this document never drifts from the code.
 | `WarmupManager` | class | `(repeat: 'int' = 3, max_workers: 'int' = 4) -> 'None'` |
 | `WarmupResult` | class | `(name: 'str', model: 'str | None', success: 'bool', calls: 'int' = 0, latencies_s: 'list[float]' = <factory>, error: 'str | None' = None, warmed_at: 'float' = <factory>) -> None` |
 
+### `hugrgate.salience_profile`
+
+| Name | Kind | Signature / value |
+|---|---|---|
+| `SalienceProfile` | class | `()` |
+| `salience_stream` | function | `(events, profile=None)` |
+| `record_digest` | function | `(record)` |
+| `JUDGE_ID` | constant | `'hugrgate-salience-v1'` |
+| `EVENT_SCHEMA_VERSION` | constant | `1` |
+| `VERDICT_SCHEMA_VERSION` | constant | `1` |
+| `NOISE_FLOOR` | constant | `0.05` |
+| `SALIENT_FLOOR` | constant | `0.2` |
+| `HIGH_FLOOR` | constant | `0.5` |
+| `CRITICAL_FLOOR` | constant | `0.8` |
+
 ### `hugrgate.scaffold`
 
 | Name | Kind | Signature / value |
@@ -5169,6 +5225,16 @@ that this document never drifts from the code.
 | `evaluate_with_timeout` | function | `(backend: 'Backend', state: 'Mapping[str, Any]', spec: 'DecisionSpec', deadline_ms: 'float', context: 'Mapping[str, Any] | None' = None) -> 'DecisionResult'` |
 | `explain_deadline` | function | `(backend: 'Backend', policy: 'DecisionPolicy | None' = None, headroom: 'float' = 1.5) -> 'dict[str, Any]'` |
 | `run_with_deadline` | function | `(fn: 'Callable[[], Any]', deadline_s: 'float', name: 'str' = 'task') -> 'Any'` |
+
+### `hugrgate.triage_profile`
+
+| Name | Kind | Signature / value |
+|---|---|---|
+| `TriageProfile` | class | `(model=None, model_name=None)` |
+| `payload_digest` | function | `(payload)` |
+| `triage_stream` | function | `(events, profile=None)` |
+| `EVENT_FIELDS` | constant | `('source', 'kind', 'time')` |
+| `VERDICT_FIELDS` | constant | `('urgency', 'route', 'escalate', 'basis')` |
 
 ### `hugrgate.validation`
 
