@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import importlib.util
+
 import numpy as np
 import pytest
 
@@ -41,6 +43,15 @@ from hugrgate.models import ModelManifest, ModelStore
 from hugrgate.spec import DecisionSpec
 
 pytestmark = pytest.mark.integration
+
+# Forge 2026-12-16: scikit-learn is the optional `ml` extra. Classes that
+# train sklearn backends skip honestly when it is absent (the house
+# importorskip/find_spec precedent) instead of failing; with the extra
+# installed they run exactly as before. Pure calibration/feature tests
+# in this file are NOT marked and keep running either way.
+requires_sklearn = pytest.mark.skipif(
+    importlib.util.find_spec("sklearn") is None,
+    reason="scikit-learn (ml extra) not installed")
 
 # ---------------------------------------------------------------------------
 # helpers
@@ -176,6 +187,7 @@ class TestPipeline:
 # ---------------------------------------------------------------------------
 
 class TestLogregBackend:
+    @requires_sklearn
     def test_train_evaluate(self):
         be, states, _ = _trained_logreg()
         assert be.is_trained
@@ -186,6 +198,7 @@ class TestLogregBackend:
         assert result.backend == "logreg"
         assert result.latency_ms >= 0
 
+    @requires_sklearn
     def test_supports(self):
         be, _, _ = _trained_logreg()
         assert be.supports(SPEC)
@@ -212,6 +225,7 @@ class TestLogregBackend:
         with pytest.raises(BackendError):
             be.train([(s, "neg") for s in states[:5]])
 
+    @requires_sklearn
     def test_save_load_roundtrip(self, tmp_path):
         be, states, _ = _trained_logreg()
         path = str(tmp_path / "model.pkl")
@@ -230,6 +244,7 @@ class TestLogregBackend:
         assert caps["trainable"] and caps["predict_proba"]
         assert "categorical" in caps["spec_types"]
 
+    @requires_sklearn
     def test_binary_spec(self):
         states, labels = _toy_states()
         blabels = ["true" if lab == "pos" else "false" for lab in labels]
@@ -248,6 +263,7 @@ class TestForestBackend:
         be.train(list(zip(states, labels, strict=True)))
         return be, states
 
+    @requires_sklearn
     def test_contract_parity(self):
         be, states = self._trained()
         r = be.evaluate(states[0], SPEC)
@@ -255,6 +271,7 @@ class TestForestBackend:
         assert r.value in ("neg", "pos")
         assert be.supports(SPEC)
 
+    @requires_sklearn
     def test_feature_importances(self):
         be, states = self._trained()
         r = be.evaluate(states[0], SPEC)
@@ -262,6 +279,7 @@ class TestForestBackend:
         assert abs(sum(imp.values()) - 1.0) < 1e-6
         assert set(imp) == set(be._pipeline.feature_names())
 
+    @requires_sklearn
     def test_save_load(self, tmp_path):
         be, _states = self._trained()
         path = str(tmp_path / "f.pkl")
@@ -272,6 +290,7 @@ class TestForestBackend:
 
 
 class TestBoostingBackend:
+    @requires_sklearn
     def test_contract_parity(self):
         states, labels = _toy_states(n=300, seed=2)
         be = GradientBoostingBackend("toy-b", _pipeline())
@@ -284,6 +303,7 @@ class TestBoostingBackend:
         be = GradientBoostingBackend("e", _pipeline(), early_stopping=False)
         assert be.capabilities()["early_stopping"] is False
 
+    @requires_sklearn
     def test_save_load(self, tmp_path):
         states, labels = _toy_states(n=300, seed=2)
         be = GradientBoostingBackend("toy-b", _pipeline(),
@@ -547,6 +567,7 @@ def _profile_for(backend) -> CalibrationProfile:
 
 
 class TestCalibrationProfile:
+    @requires_sklearn
     def test_build_calibrators(self):
         be, _, _ = _trained_logreg()
         prof = _profile_for(be)
@@ -558,6 +579,7 @@ class TestCalibrationProfile:
         with pytest.raises(CalibrationError):
             CalibrationProfile(name="x", calibrator_name="nope")
 
+    @requires_sklearn
     def test_store_roundtrip(self, tmp_path):
         be, _, _ = _trained_logreg()
         prof = _profile_for(be)
@@ -568,6 +590,7 @@ class TestCalibrationProfile:
         assert got.qualified_name() == "toy-platt@1.0.0"
         assert store.list_versions("toy-platt") == ["1.0.0"]
 
+    @requires_sklearn
     def test_store_duplicate_rejected(self, tmp_path):
         be, _, _ = _trained_logreg()
         prof = _profile_for(be)
@@ -578,6 +601,7 @@ class TestCalibrationProfile:
 
 
 class TestCalibratedBackend:
+    @requires_sklearn
     def test_calibration_profile_stamped(self):
         be, states, _ = _trained_logreg()
         prof = _profile_for(be)
@@ -587,6 +611,7 @@ class TestCalibratedBackend:
         assert abs(sum(r.distribution.values()) - 1.0) < 1e-6
         assert r.value in ("neg", "pos")
 
+    @requires_sklearn
     def test_supports_delegates(self):
         be, _, _ = _trained_logreg()
         wrapped = CalibratedBackend(be, _profile_for(be))
@@ -605,6 +630,7 @@ class TestCalibratedBackend:
 # ---------------------------------------------------------------------------
 
 class TestCalibratedMilestone:
+    @requires_sklearn
     def test_ece_improves_end_to_end(self):
         rng = np.random.default_rng(11)
         classes = ["ignore", "log", "inspect", "escalate"]
