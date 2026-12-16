@@ -5,7 +5,7 @@ explicit `__all__` contracts. Re-running on an unchanged tree
 yields byte-identical output; `tests/test_api_inventory.py` enforces
 that this document never drifts from the code.
 
-**Modules:** 480 · **public names:** 2837
+**Modules:** 481 · **public names:** 2841
 
 ## API stability policy
 
@@ -3162,6 +3162,15 @@ that this document never drifts from the code.
 | `StackFrame` | class | `(stack: 'str', weight_ms: 'float', depth: 'int') -> None` |
 | `baseline_metadata` | function | `(label: 'str') -> 'dict[str, Any]'` |
 | `write_baseline` | function | `(stacks: 'FoldedStacks', svg: 'str', directory: 'str | Path', label: 'str') -> 'dict[str, Path]'` |
+
+### `hugrgate.flm_backend`
+
+| Name | Kind | Signature / value |
+|---|---|---|
+| `DEFAULT_FLM_BASE_URL` | constant | `'http://127.0.0.1:52625'` |
+| `DEFAULT_FLM_MODEL` | constant | `'qwen3:0.6b'` |
+| `FlmEngine` | class | `(model: 'str' = 'qwen3:0.6b', base_url: 'str' = 'http://127.0.0.1:52625', timeout_s: 'float' = 60.0)` |
+| `build_flm_backend` | function | `(model: 'str' = 'qwen3:0.6b', base_url: 'str' = 'http://127.0.0.1:52625') -> 'LLMBackend'` |
 
 ### `hugrgate.gauntlet`
 
