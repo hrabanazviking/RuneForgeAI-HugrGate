@@ -23,6 +23,7 @@ report, never a crash and never a fabricated result.
 
 from __future__ import annotations
 
+import math
 import os
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -63,10 +64,31 @@ class RagConfig:
             raise ValueError(
                 f"unknown connection: {self.connection!r}; "
                 f"expected one of {list(CONNECTIONS)}")
+        # Forge 2026-12-17: plain comparisons let non-finite values
+        # through (nan <= 0 is False): a NaN timeout, a NaN min_score
+        # (which made _keeps drop every hit, since score >= nan is
+        # always False), a NaN cache TTL (entries never expired) and
+        # a negative cache bound (put() KeyError on an empty cache)
+        # all configured "successfully". Reject bools, non-numbers
+        # and non-finite values loudly, like every other bad config.
+        for name in ("min_score", "timeout_s", "cache_ttl_s"):
+            value = getattr(self, name)
+            if value is None and name == "min_score":
+                continue
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                raise ValueError(f"{name} must be a real number")
+            if not math.isfinite(value):
+                raise ValueError(f"{name} must be finite")
         if self.timeout_s <= 0:
             raise ValueError("timeout_s must be > 0")
-        if self.default_k < 1:
-            raise ValueError("default_k must be >= 1")
+        if self.cache_ttl_s < 0:
+            raise ValueError("cache_ttl_s must be >= 0")
+        for name in ("default_k", "cache_max_entries"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise ValueError(f"{name} must be an integer")
+            if value < 1:
+                raise ValueError(f"{name} must be >= 1")
         object.__setattr__(self, "base_url", self.base_url.rstrip("/"))
 
     def __repr__(self) -> str:
@@ -118,10 +140,18 @@ def load_rag_config(env: Mapping[str, str] | None = None,
     if not base_url or not token:
         return None
     min_score_raw = values.get("SECOND_BRAIN_RAG_MIN_SCORE", "").strip()
+    min_score: float | None = None
+    if min_score_raw:
+        try:
+            min_score = float(min_score_raw)
+        except ValueError:
+            raise ValueError(
+                f"SECOND_BRAIN_RAG_MIN_SCORE must be a number, "
+                f"got {min_score_raw!r}") from None
     return RagConfig(
         base_url=base_url,
         read_token=token,
         connection=values.get(
             "SECOND_BRAIN_CONNECTION", "standard").strip() or "standard",
-        min_score=float(min_score_raw) if min_score_raw else None,
+        min_score=min_score,
     )
