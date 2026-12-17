@@ -66,6 +66,22 @@ class DecisionResult:
             raise SpecError(
                 f"latency_ms must be >= 0: {self.latency_ms}") from None
         if self.distribution:
+            # Forge 2026-12-17: non-numeric distribution masses used
+            # to escape as raw TypeError from sum()/comparisons,
+            # unlike probability/uncertainty/latency above, which
+            # raise SpecError. The try/except costs nothing on the
+            # happy path (same lean pattern as above; this block is
+            # re-run by replace() on cache hits, so no new per-value
+            # work is added).
+            try:
+                self._validate_distribution()
+            except TypeError:
+                raise SpecError(
+                    "distribution values must be real numbers in "
+                    f"[0, 1], got {self.distribution!r}") from None
+
+    def _validate_distribution(self):
+        if self.distribution:
             total = sum(self.distribution.values())
             if abs(total - 1.0) > 1e-6:
                 raise SpecError(
