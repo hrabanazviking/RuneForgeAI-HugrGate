@@ -20,6 +20,7 @@ deterministically. All methods are thread-safe.
 
 from __future__ import annotations
 
+import math
 import threading
 import time
 from collections.abc import Callable
@@ -41,6 +42,32 @@ OPEN = "open"
 HALF_OPEN = "half-open"
 
 
+def _validate_breaker_params(failure_threshold: int,
+                             reset_timeout_s: float,
+                             half_open_max_probes: int) -> None:
+    """Reject breaker parameters that silently break the state machine.
+
+    Forge 2026-12-17: the old ``< 1`` comparisons let a NaN
+    reset_timeout_s through -- ``elapsed >= nan`` is always False, so
+    an open breaker never half-opened again -- and let float/bool
+    thresholds through despite the int contract. A negative timeout
+    half-opened instantly, defeating the backoff entirely.
+    """
+    for name, value in (("failure_threshold", failure_threshold),
+                        ("half_open_max_probes", half_open_max_probes)):
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise ValueError(f"{name} must be an integer")
+        if value < 1:
+            raise ValueError(f"{name} must be >= 1")
+    if isinstance(reset_timeout_s, bool) or not isinstance(
+            reset_timeout_s, (int, float)):
+        raise ValueError("reset_timeout_s must be a real number")
+    if not math.isfinite(reset_timeout_s):
+        raise ValueError("reset_timeout_s must be finite")
+    if reset_timeout_s < 0:
+        raise ValueError("reset_timeout_s must be >= 0")
+
+
 class CircuitBreaker:
     """One backend's circuit breaker."""
 
@@ -49,10 +76,8 @@ class CircuitBreaker:
                  reset_timeout_s: float = 30.0,
                  half_open_max_probes: int = 1,
                  clock: Callable[[], float] = time.monotonic):
-        if failure_threshold < 1:
-            raise ValueError("failure_threshold must be >= 1")
-        if half_open_max_probes < 1:
-            raise ValueError("half_open_max_probes must be >= 1")
+        _validate_breaker_params(failure_threshold, reset_timeout_s,
+                                 half_open_max_probes)
         self.name = name
         self.failure_threshold = failure_threshold
         self.reset_timeout_s = reset_timeout_s
@@ -141,6 +166,10 @@ class CircuitRegistry:
                  reset_timeout_s: float = 30.0,
                  half_open_max_probes: int = 1,
                  clock: Callable[[], float] = time.monotonic):
+        # Validate eagerly: bad defaults must fail here, not lazily
+        # on the first get() for some backend (forge 2026-12-17).
+        _validate_breaker_params(failure_threshold, reset_timeout_s,
+                                 half_open_max_probes)
         self._defaults: dict[str, Any] = {
             "failure_threshold": failure_threshold,
             "reset_timeout_s": reset_timeout_s,
