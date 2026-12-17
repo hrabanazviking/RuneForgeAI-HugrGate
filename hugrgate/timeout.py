@@ -16,6 +16,7 @@ when the policy sets a latency cap, else
 
 from __future__ import annotations
 
+import math
 import threading
 from collections.abc import Callable, Mapping
 from typing import Any
@@ -35,6 +36,21 @@ __all__ = [
 ]
 
 
+def _require_positive_finite(name: str, value: float) -> float:
+    """Validate a deadline/headroom parameter (forge 2026-12-17).
+
+    Plain ``value <= 0`` checks let inf through -- join(inf) waits
+    forever on a hung task, the deadline that never fires -- and let
+    NaN escape as a cryptic threading error. Every public entry
+    point in this module routes its numbers through here.
+    """
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"{name} must be a real number, got {value!r}")
+    if not math.isfinite(value) or value <= 0:
+        raise ValueError(f"{name} must be positive and finite, got {value!r}")
+    return float(value)
+
+
 def run_with_deadline(fn: Callable[[], Any], deadline_s: float,
                       name: str = "task") -> Any:
     """Run ``fn``; raise :class:`TimeoutError` if it exceeds the deadline.
@@ -42,8 +58,7 @@ def run_with_deadline(fn: Callable[[], Any], deadline_s: float,
     ``deadline_s`` must be positive. Exceptions raised by ``fn`` itself
     propagate unchanged.
     """
-    if deadline_s <= 0:
-        raise ValueError("deadline_s must be positive")
+    deadline_s = _require_positive_finite("deadline_s", deadline_s)
     box: dict = {}
 
     def target() -> None:
@@ -69,6 +84,7 @@ def deadline_ms_for(backend: Backend,
                     policy: DecisionPolicy | None = None,
                     headroom: float = 1.5) -> float:
     """Compute the per-decision deadline for a backend in milliseconds."""
+    headroom = _require_positive_finite("headroom", headroom)
     estimate = max(backend.estimated_latency(), 0.1) * headroom
     if policy is not None and policy.maximum_latency_ms is not None:
         return min(policy.maximum_latency_ms, estimate)
@@ -92,6 +108,7 @@ def explain_deadline(backend: Backend,
     - ``capped``: ``True`` iff the cap actually bound, i.e. the cap is
       not ``None`` and is strictly below the uncapped estimate.
     """
+    headroom = _require_positive_finite("headroom", headroom)
     estimate = max(backend.estimated_latency(), 0.1) * headroom
     cap = (policy.maximum_latency_ms
            if policy is not None else None)
@@ -109,6 +126,7 @@ def evaluate_with_timeout(backend: Backend, state: Mapping[str, Any],
                           context: Mapping[str, Any] | None = None
                           ) -> DecisionResult:
     """Evaluate a backend, raising :class:`TimeoutError` past the deadline."""
+    deadline_ms = _require_positive_finite("deadline_ms", deadline_ms)
     return run_with_deadline(
         lambda: backend.evaluate(state, spec, context),
         deadline_ms / 1000.0,
@@ -133,8 +151,11 @@ class TimeoutBackend(Backend):
         self.name = backend.name
         self.is_remote = backend.is_remote
         self.policy = policy or DecisionPolicy()
-        self.headroom = headroom
-        self.explicit_deadline_ms = explicit_deadline_ms
+        self.headroom = _require_positive_finite("headroom", headroom)
+        self.explicit_deadline_ms = (
+            None if explicit_deadline_ms is None else
+            _require_positive_finite("explicit_deadline_ms",
+                                     explicit_deadline_ms))
 
     @property
     def deadline_ms(self) -> float:
