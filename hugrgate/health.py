@@ -24,6 +24,7 @@ into a single per-backend dict.
 
 from __future__ import annotations
 
+import math
 import threading
 from collections import deque
 from dataclasses import dataclass, field
@@ -65,8 +66,20 @@ class HealthMonitor:
                  max_consecutive_failures: int = 5,
                  latency_target_ms: float = 1000.0,
                  min_samples: int = 3):
-        if not 0.0 < quarantine_threshold < 1.0:
+        for label, value in (("window", window),
+                             ("max_consecutive_failures", max_consecutive_failures),
+                             ("min_samples", min_samples)):
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{label} must be an int >= 1, got {value!r}")
+        if isinstance(quarantine_threshold, bool) or not isinstance(
+                quarantine_threshold, (int, float)) or not math.isfinite(quarantine_threshold) \
+                or not 0.0 < quarantine_threshold < 1.0:
             raise ValueError("quarantine_threshold must be in (0,1)")
+        if isinstance(latency_target_ms, bool) or not isinstance(
+                latency_target_ms, (int, float)) or not math.isfinite(latency_target_ms) \
+                or latency_target_ms <= 0:
+            raise ValueError(
+                f"latency_target_ms must be > 0, got {latency_target_ms!r}")
         self.window = window
         self.quarantine_threshold = quarantine_threshold
         self.max_consecutive_failures = max_consecutive_failures
@@ -86,6 +99,10 @@ class HealthMonitor:
     def record(self, backend_name: str, latency_ms: float,
                ok: bool = True) -> None:
         """Record one decision outcome for a backend."""
+        if isinstance(latency_ms, bool) or not isinstance(latency_ms, (int, float)) \
+                or not math.isfinite(latency_ms):
+            raise ValueError(
+                f"latency_ms must be a finite real number, got {latency_ms!r}")
         with self._lock:
             stats = self._get(backend_name)
             stats.latencies.append(max(0.0, latency_ms))
