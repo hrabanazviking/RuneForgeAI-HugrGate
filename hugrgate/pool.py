@@ -22,6 +22,7 @@ by the optional ``health_check`` callable (default: always healthy).
 
 from __future__ import annotations
 
+import math
 import threading
 import time
 from collections import deque
@@ -106,7 +107,7 @@ class ResourcePool:
                 f"pool factory must be callable, got {type(factory).__name__}")
         for label, value, minimum in (
                 ("min_size", min_size, 0), ("max_size", max_size, 1)):
-            if not isinstance(value, int) or value < minimum:
+            if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
                 raise PoolError(
                     f"{label} must be an int >= {minimum}, got {value!r}")
         if min_size > max_size:
@@ -115,7 +116,7 @@ class ResourcePool:
         for label, timeout_v in (("idle_timeout_s", idle_timeout_s),
                                  ("max_lifetime_s", max_lifetime_s),
                                  ("acquire_timeout_s", acquire_timeout_s)):
-            if not isinstance(timeout_v, (int, float)) or timeout_v <= 0:
+            if isinstance(timeout_v, bool) or not isinstance(timeout_v, (int, float)) or not math.isfinite(timeout_v) or timeout_v <= 0:
                 raise PoolError(f"{label} must be > 0, got {timeout_v!r}")
         if health_check is not None and not callable(health_check):
             raise PoolError("health_check must be callable or None")
@@ -181,6 +182,10 @@ class ResourcePool:
         The returned handle is a context manager; exiting returns the
         resource.  ``timeout`` overrides ``acquire_timeout_s``.
         """
+        if timeout is not None and (isinstance(timeout, bool)
+                or not isinstance(timeout, (int, float))
+                or not math.isfinite(timeout) or timeout <= 0):
+            raise PoolError(f"acquire timeout must be > 0, got {timeout!r}")
         deadline = time.monotonic() + (timeout if timeout is not None
                                        else self._acquire_timeout_s)
         with self._cond:
