@@ -18,6 +18,7 @@ abstention (via :mod:`hugrgate.abstain`) whose reason names the gate.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
@@ -37,6 +38,19 @@ __all__ = [
 ]
 
 
+def _require_finite(value: Any, label: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float))             or not math.isfinite(value):
+        raise PolicyError(f"{label} must be a finite real number, got {value!r}")
+    return float(value)
+
+
+def _require_probability(value: Any, label: str) -> float:
+    _require_finite(value, label)
+    if not 0.0 <= value <= 1.0:
+        raise PolicyError(f"{label} must be in [0,1]")
+    return float(value)
+
+
 @dataclass
 class NumericBand:
     """A named interval of a numeric decision space."""
@@ -46,11 +60,15 @@ class NumericBand:
     min_probability: float = 0.0
 
     def __post_init__(self):
+        # NaN bounds previously passed (nan > nan is False) and made
+        # the band contain nothing, so every value abstained as
+        # 'falls in no defined band'.
+        _require_finite(self.lo, f"NumericBand {self.name!r} lo")
+        _require_finite(self.hi, f"NumericBand {self.name!r} hi")
         if self.lo > self.hi:
             raise PolicyError(
                 f"NumericBand {self.name!r}: lo ({self.lo}) > hi ({self.hi})")
-        if not 0.0 <= self.min_probability <= 1.0:
-            raise PolicyError("min_probability must be in [0,1]")
+        _require_probability(self.min_probability, "min_probability")
 
     def contains(self, value: float) -> bool:
         return self.lo <= value <= self.hi
@@ -79,19 +97,16 @@ class ThresholdConfig:
                 raise PolicyError(
                     f"per-option threshold keys must be non-empty strings, "
                     f"got {opt!r}")
-            if not 0.0 <= thr <= 1.0:
-                raise PolicyError(
-                    f"per-option threshold for {opt!r} must be in [0,1]")
+            _require_probability(thr, f"per-option threshold for {opt!r}")
         if self.ordinal_minimum is not None:
             level, thr = self.ordinal_minimum
             if not isinstance(level, str) or not level:
                 raise PolicyError(
                     f"ordinal_minimum level must be a non-empty string, "
                     f"got {level!r}")
-            if not 0.0 <= thr <= 1.0:
-                raise PolicyError("ordinal threshold must be in [0,1]")
-        if self.global_minimum is not None and not 0.0 <= self.global_minimum <= 1.0:
-            raise PolicyError("global_minimum must be in [0,1]")
+            _require_probability(thr, "ordinal threshold")
+        if self.global_minimum is not None:
+            _require_probability(self.global_minimum, "global_minimum")
 
     def to_dict(self) -> dict[str, Any]:
         return {
