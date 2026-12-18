@@ -25,6 +25,7 @@ misuse (unknown worker, double start, operating while stopped).
 
 from __future__ import annotations
 
+import math
 import threading
 import time
 import traceback
@@ -93,6 +94,13 @@ class WorkerRecord:
     ctx: WorkerContext | None = None
 
 
+def _positive_finite(value: Any, label: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)) \
+            or not math.isfinite(value) or value <= 0:
+        raise SupervisionError(f"{label} must be > 0, got {value!r}")
+    return float(value)
+
+
 class Supervisor:
     """Keep named worker threads alive (slice 295).
 
@@ -110,10 +118,8 @@ class Supervisor:
     def __init__(self, *, check_interval_s: float = 1.0,
                  on_escalation: Callable[[str, str, dict[str, Any]], None]
                  | None = None) -> None:
-        if check_interval_s <= 0:
-            raise SupervisionError(
-                f"check_interval_s must be > 0, got {check_interval_s!r}")
-        self._check_interval_s = check_interval_s
+        self._check_interval_s = _positive_finite(
+            check_interval_s, "check_interval_s")
         self._on_escalation = on_escalation
         self._lock = threading.Lock()
         self._workers: dict[str, WorkerRecord] = {}
@@ -134,11 +140,10 @@ class Supervisor:
         if not callable(target):
             raise SupervisionError(
                 f"target must be callable, got {type(target).__name__}")
-        if heartbeat_timeout_s <= 0:
-            raise SupervisionError(
-                f"heartbeat_timeout_s must be > 0, got "
-                f"{heartbeat_timeout_s!r}")
-        if max_restarts < 0:
+        _positive_finite(heartbeat_timeout_s, "heartbeat_timeout_s")
+        _positive_finite(restart_window_s, "restart_window_s")
+        if isinstance(max_restarts, bool) or not isinstance(max_restarts, int) \
+                or max_restarts < 0:
             raise SupervisionError(
                 f"max_restarts must be >= 0, got {max_restarts!r}")
         with self._lock:
