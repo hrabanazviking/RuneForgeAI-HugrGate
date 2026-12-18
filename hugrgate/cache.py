@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import math
 import json
 import pickle
 import threading
@@ -161,10 +162,16 @@ class DecisionCache:
     """TTL + LRU + privacy-aware cache of decision results."""
 
     def __init__(self, ttl_seconds: float = 300.0, max_size: int = 1000):
-        if ttl_seconds <= 0:
-            raise CacheConfigError("ttl_seconds must be positive")
-        if max_size < 1:
-            raise CacheConfigError("max_size must be >= 1")
+        # NaN TTL previously passed (nan <= 0 is False): expires_at
+        # became NaN and the expiry comparison was always False, so
+        # entries never expired. inf TTL was immortal the same way.
+        if isinstance(ttl_seconds, bool) or not isinstance(
+                ttl_seconds, (int, float)) or not math.isfinite(ttl_seconds)                 or ttl_seconds <= 0:
+            raise CacheConfigError(
+                f"ttl_seconds must be positive and finite, got {ttl_seconds!r}")
+        if isinstance(max_size, bool) or not isinstance(max_size, int)                 or max_size < 1:
+            raise CacheConfigError(
+                f"max_size must be >= 1, got {max_size!r}")
         self.ttl_seconds = ttl_seconds
         self.max_size = max_size
         self._entries: OrderedDict[str, _Entry] = OrderedDict()

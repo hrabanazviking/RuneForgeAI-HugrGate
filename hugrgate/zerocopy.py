@@ -37,6 +37,7 @@ from __future__ import annotations
 
 import copy
 import json
+import math
 import threading
 import time
 from collections import OrderedDict
@@ -257,10 +258,12 @@ class ZeroCopyCache:
 
     def __init__(self, ttl_seconds: float = 300.0, max_size: int = 1024,
                  freeze_on_put: bool = False) -> None:
-        if ttl_seconds <= 0:
+        # Same NaN/inf TTL hole as DecisionCache: entries never expired.
+        if isinstance(ttl_seconds, bool) or not isinstance(
+                ttl_seconds, (int, float)) or not math.isfinite(ttl_seconds)                 or ttl_seconds <= 0:
             raise ZeroCopyError(
-                f"ttl_seconds must be > 0, got {ttl_seconds!r}")
-        if not isinstance(max_size, int) or max_size < 1:
+                f"ttl_seconds must be a positive finite number, got {ttl_seconds!r}")
+        if isinstance(max_size, bool) or not isinstance(max_size, int)                 or max_size < 1:
             raise ZeroCopyError(f"max_size must be >= 1, got {max_size!r}")
         self.ttl_seconds = ttl_seconds
         self.max_size = max_size
