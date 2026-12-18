@@ -26,6 +26,7 @@ stopping the signal that would heal the overload is how cascades start.
 
 from __future__ import annotations
 
+import math
 import threading
 import time
 from typing import Any
@@ -42,19 +43,27 @@ __all__ = [
 ]
 
 
+def _positive_int(value: Any, label: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        raise BackpressureError(f"{label} must be a positive int, got {value!r}")
+    return value
+
+
+def _positive_finite_rate(value: Any, label: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float))             or not math.isfinite(value) or value <= 0:
+        raise BackpressureError(f"{label} must be > 0, got {value!r}")
+    return float(value)
+
+
 class TokenBucket:
     """Thread-safe token bucket: burst ``capacity``, refill per second."""
 
     def __init__(self, capacity: int, refill_per_second: float) -> None:
-        if not isinstance(capacity, int) or capacity < 1:
-            raise BackpressureError(
-                f"bucket capacity must be a positive int, got {capacity!r}")
-        if not isinstance(refill_per_second, (int, float)) or \
-                refill_per_second <= 0:
-            raise BackpressureError(
-                f"refill_per_second must be > 0, got {refill_per_second!r}")
-        self.capacity = capacity
-        self.refill_per_second = float(refill_per_second)
+        # NaN refill previously passed (nan <= 0 is False) and poisoned
+        # the token count to NaN, wedging take() to False forever.
+        self.capacity = _positive_int(capacity, "bucket capacity")
+        self.refill_per_second = _positive_finite_rate(
+            refill_per_second, "refill_per_second")
         self._tokens = float(capacity)
         self._last = time.monotonic()
         self._lock = threading.RLock()
@@ -68,9 +77,7 @@ class TokenBucket:
 
     def take(self, n: int = 1) -> bool:
         """Take ``n`` tokens; False when unavailable (no waiting)."""
-        if n < 1:
-            raise BackpressureError(
-                f"take() needs n >= 1, got {n}")
+        _positive_int(n, "take() n")
         with self._lock:
             now = time.monotonic()
             self._refill(now)
@@ -81,6 +88,7 @@ class TokenBucket:
 
     def retry_after_s(self, n: int = 1) -> float:
         """Seconds until ``n`` tokens are available (0 if available now)."""
+        _positive_int(n, "retry_after_s() n")
         with self._lock:
             now = time.monotonic()
             self._refill(now)
@@ -135,16 +143,16 @@ class BackpressureEngine:
     def __init__(self, max_inflight: int = 128,
                  rate_per_second: float | None = None,
                  burst_capacity: int | None = None) -> None:
-        if not isinstance(max_inflight, int) or max_inflight < 1:
-            raise BackpressureError(
-                f"max_inflight must be a positive int, got {max_inflight!r}")
-        self.max_inflight = max_inflight
+        self.max_inflight = _positive_int(max_inflight, "max_inflight")
         self._bucket: TokenBucket | None = None
         if rate_per_second is not None:
+            # Validate the rate before int() truncates it for the
+            # default burst capacity (int(nan) would raise ValueError).
+            rate = _positive_finite_rate(rate_per_second, "rate_per_second")
             self._bucket = TokenBucket(
                 burst_capacity if burst_capacity is not None
-                else max(1, int(rate_per_second)),
-                rate_per_second)
+                else max(1, int(rate)),
+                rate)
         self._lock = threading.RLock()
         self._inflight = 0
         self._admitted = 0
