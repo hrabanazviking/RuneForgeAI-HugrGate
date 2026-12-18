@@ -37,9 +37,27 @@ PSI_ALERT = 0.25
 _EPS = 1e-6
 
 
+def _require_mass(value: Any, label: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)) \
+            or not math.isfinite(value) or value < 0:
+        raise ValueError(f"{label} must be a finite number >= 0, got {value!r}")
+    return float(value)
+
+
+def _require_confidence(value: Any) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)) \
+            or not math.isfinite(value):
+        raise ValueError(f"confidence must be a finite real number, got {value!r}")
+    return float(value)
+
+
 def population_stability_index(reference: list[float],
                                live: list[float]) -> float:
     """PSI between two same-length probability-mass lists."""
+    for v in reference:
+        _require_mass(v, "reference mass")
+    for v in live:
+        _require_mass(v, "live mass")
     psi = 0.0
     for ref, lv in zip(reference, live, strict=True):
         ref = max(ref, _EPS)
@@ -113,8 +131,17 @@ class DriftMonitor:
                  alert_threshold: float = PSI_ALERT,
                  watch_threshold: float = PSI_WATCH,
                  min_live_samples: int = 30) -> None:
-        if n_bins < 2:
-            raise ValueError("n_bins must be >= 2")
+        if isinstance(n_bins, bool) or not isinstance(n_bins, int) or n_bins < 2:
+            raise ValueError(f"n_bins must be an int >= 2, got {n_bins!r}")
+        if isinstance(min_live_samples, bool) or not isinstance(min_live_samples, int) \
+                or min_live_samples < 1:
+            raise ValueError(
+                f"min_live_samples must be an int >= 1, got {min_live_samples!r}")
+        for label, thr in (("watch_threshold", watch_threshold),
+                           ("alert_threshold", alert_threshold)):
+            if isinstance(thr, bool) or not isinstance(thr, (int, float)) \
+                    or not math.isfinite(thr):
+                raise ValueError(f"{label} must be a finite real number, got {thr!r}")
         if not 0.0 < watch_threshold <= alert_threshold:
             raise ValueError("need 0 < watch_threshold <= alert_threshold")
         self.n_bins = n_bins
@@ -136,6 +163,8 @@ class DriftMonitor:
         """Snapshot the calibration-time confidence distribution."""
         if not confidences:
             raise ValueError("reference confidences must be non-empty")
+        for c in confidences:
+            _require_confidence(c)
         self._reference_hist = _histogram(confidences, self.n_bins)
         self._n_reference = len(confidences)
 
@@ -150,6 +179,7 @@ class DriftMonitor:
           prediction; drift is assessed later via :meth:`check_drift`.
         """
         if confidence is not None:
+            _require_confidence(confidence)
             self._stream.append((label_or_confidences, confidence))
             return None
         if isinstance(label_or_confidences, str):
@@ -162,6 +192,8 @@ class DriftMonitor:
         """Compare a live window against the reference; return a report."""
         if not self.has_reference:
             raise ValueError("no reference fitted — call fit_reference first")
+        for c in confidences:
+            _require_confidence(c)
         live_hist = _histogram(confidences, self.n_bins)
         psi = population_stability_index(self._reference_hist, live_hist)  # type: ignore[arg-type]
         if len(confidences) < self.min_live_samples:
