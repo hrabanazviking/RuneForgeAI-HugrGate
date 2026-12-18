@@ -27,6 +27,7 @@ deadline scheduling); the task record already carries ``priority`` and
 from __future__ import annotations
 
 import itertools
+import math
 import statistics
 import threading
 import time
@@ -74,20 +75,20 @@ class AdaptiveBatchController:
                  target_latency_s: float = 0.05,
                  additive_increase: int = 1,
                  decrease_factor: float = 0.5) -> None:
-        if not isinstance(min_batch_size, int) or min_batch_size < 1:
+        if isinstance(min_batch_size, bool) or not isinstance(min_batch_size, int) or min_batch_size < 1:
             raise SchedulerError(
                 f"min_batch_size must be a positive int, got "
                 f"{min_batch_size!r}")
-        if not isinstance(max_batch_size, int) or \
+        if isinstance(max_batch_size, bool) or not isinstance(max_batch_size, int) or \
                 max_batch_size < min_batch_size:
             raise SchedulerError(
                 f"max_batch_size must be an int >= min_batch_size, got "
                 f"{max_batch_size!r}")
-        if not isinstance(target_latency_s, (int, float)) or \
-                target_latency_s <= 0:
+        if isinstance(target_latency_s, bool) or not isinstance(target_latency_s, (int, float)) or \
+                not math.isfinite(target_latency_s) or target_latency_s <= 0:
             raise SchedulerError(
                 f"target_latency_s must be > 0, got {target_latency_s!r}")
-        if not isinstance(additive_increase, int) or additive_increase < 1:
+        if isinstance(additive_increase, bool) or not isinstance(additive_increase, int) or additive_increase < 1:
             raise SchedulerError(
                 f"additive_increase must be a positive int, got "
                 f"{additive_increase!r}")
@@ -122,7 +123,9 @@ class AdaptiveBatchController:
         it never triggers an increase (but an over-target batch always
         triggers a decrease, whatever its size).
         """
-        if batch_latency_s < 0:
+        if isinstance(batch_latency_s, bool) or not isinstance(
+                batch_latency_s, (int, float)) or not math.isfinite(batch_latency_s) \
+                or batch_latency_s < 0:
             raise SchedulerError(
                 f"batch_latency_s must be >= 0, got {batch_latency_s!r}")
         with self._lock:
@@ -186,33 +189,33 @@ class SchedulerConfig:
     drop_late: bool = True
 
     def __post_init__(self) -> None:
-        if not isinstance(self.max_batch_size, int) or \
+        if isinstance(self.max_batch_size, bool) or not isinstance(self.max_batch_size, int) or \
                 self.max_batch_size < 1:
             raise SchedulerError(
                 f"max_batch_size must be a positive int, got "
                 f"{self.max_batch_size!r}")
-        if not isinstance(self.batch_window_s, (int, float)) or \
-                self.batch_window_s <= 0:
+        if isinstance(self.batch_window_s, bool) or not isinstance(self.batch_window_s, (int, float)) or \
+                not math.isfinite(self.batch_window_s) or self.batch_window_s <= 0:
             raise SchedulerError(
                 f"batch_window_s must be > 0, got {self.batch_window_s!r}")
-        if not isinstance(self.max_queue_depth, int) or \
+        if isinstance(self.max_queue_depth, bool) or not isinstance(self.max_queue_depth, int) or \
                 self.max_queue_depth < 1:
             raise SchedulerError(
                 f"max_queue_depth must be a positive int, got "
                 f"{self.max_queue_depth!r}")
-        if not isinstance(self.max_workers, int) or self.max_workers < 1:
+        if isinstance(self.max_workers, bool) or not isinstance(self.max_workers, int) or self.max_workers < 1:
             raise SchedulerError(
                 f"max_workers must be a positive int, got "
                 f"{self.max_workers!r}")
-        if not isinstance(self.shutdown_timeout_s, (int, float)) or \
-                self.shutdown_timeout_s <= 0:
+        if isinstance(self.shutdown_timeout_s, bool) or not isinstance(self.shutdown_timeout_s, (int, float)) or \
+                not math.isfinite(self.shutdown_timeout_s) or self.shutdown_timeout_s <= 0:
             raise SchedulerError(
                 f"shutdown_timeout_s must be > 0, got "
                 f"{self.shutdown_timeout_s!r}")
         if not isinstance(self.adaptive, bool):
             raise SchedulerError(
                 f"adaptive must be a bool, got {self.adaptive!r}")
-        if not isinstance(self.min_batch_size, int) or \
+        if isinstance(self.min_batch_size, bool) or not isinstance(self.min_batch_size, int) or \
                 self.min_batch_size < 1:
             raise SchedulerError(
                 f"min_batch_size must be a positive int, got "
@@ -221,8 +224,8 @@ class SchedulerConfig:
             raise SchedulerError(
                 f"min_batch_size ({self.min_batch_size}) must be <= "
                 f"max_batch_size ({self.max_batch_size})")
-        if not isinstance(self.target_batch_latency_s, (int, float)) or \
-                self.target_batch_latency_s <= 0:
+        if isinstance(self.target_batch_latency_s, bool) or not isinstance(self.target_batch_latency_s, (int, float)) or \
+                not math.isfinite(self.target_batch_latency_s) or self.target_batch_latency_s <= 0:
             raise SchedulerError(
                 f"target_batch_latency_s must be > 0, got "
                 f"{self.target_batch_latency_s!r}")
@@ -230,8 +233,8 @@ class SchedulerConfig:
             raise SchedulerError(
                 f"priority_enabled must be a bool, got "
                 f"{self.priority_enabled!r}")
-        if not isinstance(self.starvation_horizon_s, (int, float)) or \
-                self.starvation_horizon_s <= 0:
+        if isinstance(self.starvation_horizon_s, bool) or not isinstance(self.starvation_horizon_s, (int, float)) or \
+                not math.isfinite(self.starvation_horizon_s) or self.starvation_horizon_s <= 0:
             raise SchedulerError(
                 f"starvation_horizon_s must be > 0, got "
                 f"{self.starvation_horizon_s!r}")
@@ -270,7 +273,7 @@ class ThreadPoolBatchExecutor:
     """Default executor: each task's callable runs in a worker thread."""
 
     def __init__(self, max_workers: int = 8) -> None:
-        if not isinstance(max_workers, int) or max_workers < 1:
+        if isinstance(max_workers, bool) or not isinstance(max_workers, int) or max_workers < 1:
             raise SchedulerError(
                 f"max_workers must be a positive int, got {max_workers!r}")
         self._pool = ThreadPoolExecutor(
