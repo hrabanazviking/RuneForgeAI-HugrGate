@@ -37,3 +37,6 @@ transcripts/
 sessions/
 saves/
 *.log
+
+# HugrGate resident runtime ledger (runtime data, never committed)
+ledger.jsonl
