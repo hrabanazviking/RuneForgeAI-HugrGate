@@ -51,7 +51,6 @@ __all__ = [
     "normalize_weights",
     "normalized_entropy",
     "require_discrete_spec",
-    "validate_member_weight",
     "shannon_entropy",
 ]
 
@@ -103,7 +102,7 @@ class StrategyContext:
 Combiner = Callable[[list[MemberVote], StrategyContext], DecisionResult]
 
 
-def validate_member_weight(value: Any, member: str) -> float:
+def _validate_member_weight(value: Any, member: str) -> float:
     """One member weight: a finite, non-negative real (not bool)."""
     if isinstance(value, bool) or not isinstance(value, (int, float)) \
             or not math.isfinite(value) or value < 0:
@@ -136,11 +135,11 @@ def normalize_weights(weights: Mapping[str, float],
             f"members are {members}")
     total = 0.0
     for name in members:
-        w = validate_member_weight(weights.get(name, 0.0), name)
+        w = _validate_member_weight(weights.get(name, 0.0), name)
         total += w
     if total <= 0:
         raise PolicyError("weights must sum to a positive value")
-    return {name: validate_member_weight(weights.get(name, 0.0), name) / total
+    return {name: _validate_member_weight(weights.get(name, 0.0), name) / total
             for name in members}
 
 
@@ -241,7 +240,7 @@ def collect_votes(members: list[Backend],
         else:
             # A weights map names the members that count; unnamed
             # members get weight 0 (see normalize_weights).
-            w = validate_member_weight(weights.get(member.name, 0.0),
+            w = _validate_member_weight(weights.get(member.name, 0.0),
                                        member.name)
         if not member.supports(spec):
             votes.append(_skip_vote(member.name, w, "unsupported_spec"))

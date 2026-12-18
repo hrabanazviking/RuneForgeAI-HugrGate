@@ -32,13 +32,12 @@ from hugrgate.backend import Backend
 from hugrgate.ensemble.base import (
     MemberVote,
     _validate_min_members,
-    validate_member_weight,
+    _validate_member_weight,
 )
 from hugrgate.errors import (
     Abstention,
     BackendError,
     BackendUnavailable,
-    PolicyError,
     SpecError,
 )
 from hugrgate.result import DecisionResult
@@ -56,7 +55,7 @@ def _weight(weights: Mapping[str, float] | None,
         return 1.0
     # Same rule as collect_votes: a weights map names the members
     # that count; unnamed members get weight 0.
-    return validate_member_weight(weights.get(member.name, 0.0),
+    return _validate_member_weight(weights.get(member.name, 0.0),
                                   member.name)
 
 
