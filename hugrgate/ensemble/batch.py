@@ -29,7 +29,11 @@ from collections.abc import Mapping
 from typing import Any
 
 from hugrgate.backend import Backend
-from hugrgate.ensemble.base import MemberVote
+from hugrgate.ensemble.base import (
+    MemberVote,
+    _validate_min_members,
+    validate_member_weight,
+)
 from hugrgate.errors import (
     Abstention,
     BackendError,
@@ -52,7 +56,8 @@ def _weight(weights: Mapping[str, float] | None,
         return 1.0
     # Same rule as collect_votes: a weights map names the members
     # that count; unnamed members get weight 0.
-    return float(weights.get(member.name, 0.0))
+    return validate_member_weight(weights.get(member.name, 0.0),
+                                  member.name)
 
 
 def _skip(member_name: str, w: float, reason: str) -> MemberVote:
@@ -140,9 +145,7 @@ def batch_collect_votes(
         min_members: int = 1,
         ensemble_name: str = "ensemble") -> list[list[MemberVote]]:
     """Collect ballots for every state via members' batch fast paths."""
-    if min_members < 1:
-        raise PolicyError(
-            f"min_members must be >= 1, got {min_members}")
+    _validate_min_members(min_members)
     for s in states:
         validate_state(s)
     if not states:

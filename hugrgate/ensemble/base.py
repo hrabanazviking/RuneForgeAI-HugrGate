@@ -51,6 +51,7 @@ __all__ = [
     "normalize_weights",
     "normalized_entropy",
     "require_discrete_spec",
+    "validate_member_weight",
     "shannon_entropy",
 ]
 
@@ -102,6 +103,24 @@ class StrategyContext:
 Combiner = Callable[[list[MemberVote], StrategyContext], DecisionResult]
 
 
+def validate_member_weight(value: Any, member: str) -> float:
+    """One member weight: a finite, non-negative real (not bool)."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)) \
+            or not math.isfinite(value) or value < 0:
+        raise PolicyError(
+            f"weight for {member!r} must be a finite number >= 0, "
+            f"got {value!r}")
+    return float(value)
+
+
+def _validate_min_members(min_members: Any) -> int:
+    if isinstance(min_members, bool) or not isinstance(min_members, int) \
+            or min_members < 1:
+        raise PolicyError(
+            f"min_members must be >= 1, got {min_members!r}")
+    return min_members
+
+
 def normalize_weights(weights: Mapping[str, float],
                       members: list[str]) -> dict[str, float]:
     """Validate and normalize member weights to sum to 1.
@@ -117,17 +136,12 @@ def normalize_weights(weights: Mapping[str, float],
             f"members are {members}")
     total = 0.0
     for name in members:
-        w = weights.get(name, 0.0)
-        if not isinstance(w, (int, float)) or not math.isfinite(w):
-            raise PolicyError(
-                f"weight for {name!r} must be a finite number, got {w!r}")
-        if w < 0:
-            raise PolicyError(
-                f"weight for {name!r} must be >= 0, got {w}")
+        w = validate_member_weight(weights.get(name, 0.0), name)
         total += w
     if total <= 0:
         raise PolicyError("weights must sum to a positive value")
-    return {name: weights.get(name, 0.0) / total for name in members}
+    return {name: validate_member_weight(weights.get(name, 0.0), name) / total
+            for name in members}
 
 
 def shannon_entropy(distribution: Mapping[str, float]) -> float:
@@ -219,9 +233,7 @@ def collect_votes(members: list[Backend],
     Raises :class:`BackendError` only when fewer than ``min_members``
     usable votes remain.
     """
-    if min_members < 1:
-        raise PolicyError(
-            f"min_members must be >= 1, got {min_members}")
+    _validate_min_members(min_members)
     votes: list[MemberVote] = []
     for member in members:
         if weights is None:
@@ -229,7 +241,8 @@ def collect_votes(members: list[Backend],
         else:
             # A weights map names the members that count; unnamed
             # members get weight 0 (see normalize_weights).
-            w = float(weights.get(member.name, 0.0))
+            w = validate_member_weight(weights.get(member.name, 0.0),
+                                       member.name)
         if not member.supports(spec):
             votes.append(_skip_vote(member.name, w, "unsupported_spec"))
             continue
