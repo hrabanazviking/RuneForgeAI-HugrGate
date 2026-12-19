@@ -59,6 +59,10 @@ class RouterRollback:
     """Bounded, audited checkpoint stack for adaptive-policy state."""
 
     def __init__(self, max_checkpoints: int = 20) -> None:
+        if isinstance(max_checkpoints, bool) \
+                or not isinstance(max_checkpoints, int):
+            raise SpecError(
+                f"max_checkpoints must be an int, got {max_checkpoints!r}")
         if max_checkpoints < 1:
             raise SpecError(
                 f"max_checkpoints must be >= 1, got {max_checkpoints}")
