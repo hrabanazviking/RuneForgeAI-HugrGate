@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import heapq
 import itertools
+import math
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -39,6 +40,30 @@ __all__ = [
 ]
 
 
+def _require_weight(value: Any, label: str) -> float:
+    """An attention weight: a finite real number >= 0.
+
+    NaN passed the old ``< 0`` check, so one NaN weight made every
+    score NaN and heap ordering meaningless; inf made one term
+    dominate forever.
+    """
+    if isinstance(value, bool) or not isinstance(value, (int, float)) \
+            or not math.isfinite(value):
+        raise ValueError(f"{label} must be a finite number, got {value!r}")
+    if value < 0:
+        raise ValueError(f"{label} must be >= 0")
+    return float(value)
+
+
+def _require_unit(value: Any, label: str) -> float:
+    """An item signal in [0, 1]: a real number, never bool/str/complex."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"{label} must be a number in [0, 1], got {value!r}")
+    if not 0.0 <= value <= 1.0:
+        raise ValueError(f"{label} must be in [0, 1]")
+    return float(value)
+
+
 @dataclass(frozen=True)
 class AttentionConfig:
     """Scoring weights and the attention budget."""
@@ -50,11 +75,14 @@ class AttentionConfig:
     max_items: int = 256
 
     def __post_init__(self) -> None:
+        if isinstance(self.max_items, bool) \
+                or not isinstance(self.max_items, int):
+            raise ValueError(
+                f"max_items must be an int, got {self.max_items!r}")
         if self.max_items < 1:
             raise ValueError("max_items must be >= 1")
         for name in ("w_priority", "w_urgency", "w_novelty", "w_cost"):
-            if getattr(self, name) < 0:
-                raise ValueError(f"{name} must be >= 0")
+            _require_weight(getattr(self, name), name)
 
 
 @dataclass(frozen=True)
@@ -75,9 +103,7 @@ class AttentionItem:
         if self.priority not in PRIORITY_RANK:
             raise ValueError(f"unknown priority {self.priority!r}")
         for name in ("urgency", "novelty", "cost"):
-            value = getattr(self, name)
-            if not 0.0 <= value <= 1.0:
-                raise ValueError(f"{name} must be in [0, 1]")
+            _require_unit(getattr(self, name), name)
 
 
 class AttentionPrioritizer:
