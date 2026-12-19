@@ -49,6 +49,17 @@ class ExplorationConfig:
     enabled: bool = True
 
     def __post_init__(self) -> None:
+        for name in ("epsilon", "epsilon_min", "decay",
+                     "max_exploration_share"):
+            value = getattr(self, name)
+            if isinstance(value, bool) \
+                    or not isinstance(value, (int, float)):
+                raise SpecError(f"{name} must be a number, got {value!r}")
+        if isinstance(self.min_pulls_per_arm, bool) \
+                or not isinstance(self.min_pulls_per_arm, int):
+            raise SpecError(
+                "min_pulls_per_arm must be an int, got "
+                f"{self.min_pulls_per_arm!r}")
         if not 0.0 <= self.epsilon <= 1.0:
             raise SpecError(f"epsilon must be in [0,1], got {self.epsilon}")
         if not 0.0 <= self.epsilon_min <= 1.0:
