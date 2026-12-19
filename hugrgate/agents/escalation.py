@@ -24,6 +24,8 @@ per-ticket history is queryable for replay (397).
 
 from __future__ import annotations
 
+import math
+
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -69,6 +71,11 @@ class EscalationPolicy:
         contracts: dict[str, AgentContract] | None = None,
         clock: Callable[[], float] | None = None,
     ) -> None:
+        if isinstance(cooldown_s, bool) \
+                or not isinstance(cooldown_s, (int, float)) \
+                or not math.isfinite(cooldown_s):
+            raise ValueError(
+                f"cooldown_s must be a finite number, got {cooldown_s!r}")
         if cooldown_s < 0:
             raise ValueError("cooldown_s must be >= 0")
         self.cooldown_s = cooldown_s
