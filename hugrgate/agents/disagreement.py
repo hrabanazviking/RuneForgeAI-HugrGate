@@ -74,6 +74,11 @@ class DisagreementResolver:
         *,
         disagreement_threshold: float = 0.4,
     ) -> None:
+        if isinstance(disagreement_threshold, bool) \
+                or not isinstance(disagreement_threshold, (int, float)):
+            raise ValueError(
+                "disagreement_threshold must be a number in [0, 1], got "
+                f"{disagreement_threshold!r}")
         if not 0.0 <= disagreement_threshold <= 1.0:
             raise ValueError("disagreement_threshold must be in [0, 1]")
         self._review_queue = review_queue
