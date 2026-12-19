@@ -169,7 +169,9 @@ class FallbackChain(Backend):
         if spec.type == "numeric":
             # _validate_numeric guarantees both bounds are set.
             assert spec.minimum is not None and spec.maximum is not None
-            ok = isinstance(value, (int, float)) and spec.minimum <= value <= spec.maximum
+            ok = (isinstance(value, (int, float))
+                  and not isinstance(value, bool)
+                  and spec.minimum <= value <= spec.maximum)
         elif spec.type == "multilabel":
             ok = isinstance(value, list) and all(v in space for v in value)
         else:
@@ -177,7 +179,11 @@ class FallbackChain(Backend):
         if not ok:
             raise BackendError(
                 f"safe_default {value!r} is outside the spec value space")
-        distribution = {value: 1.0} if spec.type != "multilabel" else {}
+        # Numeric values cannot key a distribution (DecisionResult
+        # requires string keys), so numeric joins multilabel with an
+        # empty distribution; the value itself carries the decision.
+        distribution = ({value: 1.0} if spec.type not in ("multilabel", "numeric")
+                        else {})
         result = DecisionResult(
             value=value,
             probability=1.0,
