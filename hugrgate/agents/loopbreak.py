@@ -57,6 +57,8 @@ class LoopBreaker:
         bus: EventBus | None = None,
         clock: Callable[[], float] | None = None,
     ) -> None:
+        if isinstance(max_depth, bool) or not isinstance(max_depth, int):
+            raise ValueError(f"max_depth must be an int, got {max_depth!r}")
         if max_depth < 2:
             raise ValueError("max_depth must be >= 2")
         self._max_depth = max_depth
