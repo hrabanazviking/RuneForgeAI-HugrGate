@@ -22,6 +22,8 @@ fusion with no evidence is not fusion.
 
 from __future__ import annotations
 
+import math
+
 from dataclasses import dataclass
 
 __all__ = [
@@ -50,8 +52,17 @@ class AgentVote:
             raise ValueError("agent_id must be non-empty")
         if not self.label:
             raise ValueError("label must be non-empty")
+        if isinstance(self.confidence, bool) \
+                or not isinstance(self.confidence, (int, float)):
+            raise ValueError(
+                f"confidence must be a number in [0, 1], got {self.confidence!r}")
         if not 0.0 <= self.confidence <= 1.0:
             raise ValueError("confidence must be in [0, 1]")
+        if isinstance(self.weight, bool) \
+                or not isinstance(self.weight, (int, float)) \
+                or not math.isfinite(self.weight):
+            raise ValueError(
+                f"weight must be a finite number, got {self.weight!r}")
         if self.weight < 0:
             raise ValueError("weight must be >= 0")
 
