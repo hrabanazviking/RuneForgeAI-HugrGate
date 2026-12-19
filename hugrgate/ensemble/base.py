@@ -144,9 +144,21 @@ def normalize_weights(weights: Mapping[str, float],
 
 
 def shannon_entropy(distribution: Mapping[str, float]) -> float:
-    """Shannon entropy (bits) of a probability distribution."""
+    """Shannon entropy (bits) of a probability distribution.
+
+    Zero masses contribute 0 (sparse distributions are legitimate),
+    but a malformed mass is an accuracy hole, not tolerance: negative
+    or >1 masses and NaN used to be silently skipped or folded in,
+    yielding negative "entropy" that flowed into uncertainty fields.
+    Masses must be real, finite numbers in [0, 1] (PolicyError).
+    """
     h = 0.0
-    for p in distribution.values():
+    for label, p in distribution.items():
+        if isinstance(p, bool) or not isinstance(p, (int, float)) \
+                or not math.isfinite(p) or p < 0.0 or p > 1.0:
+            raise PolicyError(
+                f"distribution mass for {label!r} must be a finite "
+                f"number in [0, 1], got {p!r}")
         if p > 0:
             h -= p * math.log2(p)
     return h
