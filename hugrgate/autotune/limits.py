@@ -60,13 +60,21 @@ class SafetyLimits:
     max_cycles_per_hour: int = 12
 
     def __post_init__(self) -> None:
-        if self.max_params_per_proposal < 1:
-            raise UnsafeProposalError("max_params_per_proposal must be >= 1")
-        if not 0.0 < self.max_step_fraction <= 1.0:
+        for name in ("max_params_per_proposal", "max_cycles_per_hour"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise UnsafeProposalError(
+                    f"{name} must be an int, got {value!r}")
+            if value < 1:
+                raise UnsafeProposalError(f"{name} must be >= 1")
+        fraction = self.max_step_fraction
+        if isinstance(fraction, bool) \
+                or not isinstance(fraction, (int, float)):
+            raise UnsafeProposalError(
+                f"max_step_fraction must be a number, got {fraction!r}")
+        if not 0.0 < fraction <= 1.0:
             raise UnsafeProposalError(
                 "max_step_fraction must be in (0, 1]")
-        if self.max_cycles_per_hour < 1:
-            raise UnsafeProposalError("max_cycles_per_hour must be >= 1")
 
 
 class SafetyEnforcer:
