@@ -51,7 +51,10 @@ class RunawayLimits:
     def __post_init__(self) -> None:
         for name in ("max_escalations_per_ticket", "max_steps_per_ticket",
                      "max_tokens_per_ticket"):
-            if getattr(self, name) < 1:
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise ValueError(f"{name} must be an int, got {value!r}")
+            if value < 1:
                 raise ValueError(f"{name} must be >= 1")
 
 
@@ -152,8 +155,11 @@ class RunawayGuard:
         self, ticket: AgentTicket, *, steps: int = 0, tokens: int = 0
     ) -> TicketUsage:
         """Charge steps/tokens; raises :class:`AgentRunaway` past limits."""
-        if steps < 0 or tokens < 0:
-            raise ValueError("steps and tokens must be >= 0")
+        for label, value in (("steps", steps), ("tokens", tokens)):
+            if isinstance(value, bool) or not isinstance(value, int):
+                raise ValueError(f"{label} must be an int, got {value!r}")
+            if value < 0:
+                raise ValueError(f"{label} must be >= 0")
         self._check_kill(ticket)
         use = self._use(ticket.ticket_id)
         use["steps"] += steps
