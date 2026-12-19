@@ -19,6 +19,7 @@ a supervisor or operator decides, never the agent itself.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Any
 
@@ -33,6 +34,30 @@ __all__ = [
 DIMENSIONS: tuple[str, ...] = ("decisions", "tokens", "latency_ms")
 
 
+def _require_count(value: Any, label: str) -> int:
+    """A budget count: a real int (never bool), >= 0."""
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ValueError(f"{label} must be an int, got {value!r}")
+    if value < 0:
+        raise ValueError(f"{label} must be >= 0")
+    return value
+
+
+def _require_latency(value: Any, label: str = "latency_ms") -> float:
+    """A latency budget/charge: a finite real number, >= 0.
+
+    NaN passed the old ``< 0`` checks, so a NaN budget never exhausted
+    and a NaN charge poisoned the ledger's used-total to NaN, after
+    which remaining() silently reported 0.0 forever.
+    """
+    if isinstance(value, bool) or not isinstance(value, (int, float)) \
+            or not math.isfinite(value):
+        raise ValueError(f"{label} must be a finite number, got {value!r}")
+    if value < 0:
+        raise ValueError(f"{label} must be >= 0")
+    return float(value)
+
+
 @dataclass(frozen=True)
 class DecisionBudget:
     """One agent's budget (or remaining budget)."""
@@ -42,12 +67,9 @@ class DecisionBudget:
     latency_ms: float = 3_600_000.0
 
     def __post_init__(self) -> None:
-        if self.decisions < 0:
-            raise ValueError("decisions must be >= 0")
-        if self.tokens < 0:
-            raise ValueError("tokens must be >= 0")
-        if self.latency_ms < 0:
-            raise ValueError("latency_ms must be >= 0")
+        _require_count(self.decisions, "decisions")
+        _require_count(self.tokens, "tokens")
+        _require_latency(self.latency_ms)
 
 
 class BudgetLedger:
@@ -113,8 +135,9 @@ class BudgetLedger:
 
         Returns the remaining budget after the charge.
         """
-        if decisions < 0 or tokens < 0 or latency_ms < 0:
-            raise ValueError("consumption must be >= 0")
+        _require_count(decisions, "decisions")
+        _require_count(tokens, "tokens")
+        _require_latency(latency_ms)
         budget = self._budgets.get(agent_id)
         if budget is None:
             raise AgentBudgetExhausted(
