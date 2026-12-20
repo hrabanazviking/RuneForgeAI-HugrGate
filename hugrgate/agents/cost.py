@@ -52,6 +52,20 @@ class CostLedger:
     exhausted: bool
 
 
+def _require_nonnegative_finite(name: str, value: float) -> float:
+    """A cost amount must be a real, finite, non-negative number.
+
+    The old bare ``< 0`` checks let NaN through every comparison:
+    a NaN spend poisoned the spent total to NaN, remaining reported
+    0.0, and the budget was never exhausted. Bool read as 1.0/0.0
+    and strings escaped as raw TypeError (forge 2026-12-20).
+    """
+    if isinstance(value, bool) or not isinstance(value, (int, float))             or not math.isfinite(value) or value < 0:
+        raise ValueError(
+            f"{name} must be a finite number >= 0, got {value!r}")
+    return float(value)
+
+
 class CostRouter:
     """Per-agent cost ledgers with cheapest-first routing."""
 
@@ -69,14 +83,13 @@ class CostRouter:
 
     def set_cost(self, agent_id: str, cost_per_decision: float) -> None:
         """Set an agent's price per decision."""
-        if cost_per_decision < 0:
-            raise ValueError("cost_per_decision must be >= 0")
-        self._costs[agent_id] = cost_per_decision
+        self._costs[agent_id] = _require_nonnegative_finite(
+            "cost_per_decision", cost_per_decision)
 
     def set_budget(self, agent_id: str, budget: float | None) -> None:
         """Set an agent's budget (``None`` = unbounded)."""
-        if budget is not None and budget < 0:
-            raise ValueError("budget must be >= 0 or None")
+        if budget is not None:
+            budget = _require_nonnegative_finite("budget", budget)
         if budget is None:
             self._budgets.pop(agent_id, None)
         else:
@@ -85,8 +98,7 @@ class CostRouter:
 
     def spend(self, agent_id: str, amount: float) -> CostLedger:
         """Record actual spend; returns the updated ledger."""
-        if amount < 0:
-            raise ValueError("amount must be >= 0")
+        amount = _require_nonnegative_finite("amount", amount)
         self._spent[agent_id] = self._spent.get(agent_id, 0.0) + amount
         ledger = self.ledger(agent_id)
         if ledger.exhausted and not self._exhausted_flag.get(agent_id, False):
@@ -117,8 +129,8 @@ class CostRouter:
 
     def authorize(self, agent_id: str, estimated_cost: float) -> bool:
         """True when ``estimated_cost`` fits the remaining budget."""
-        if estimated_cost < 0:
-            raise ValueError("estimated_cost must be >= 0")
+        estimated_cost = _require_nonnegative_finite(
+            "estimated_cost", estimated_cost)
         ledger = self.ledger(agent_id)
         if ledger.budget is None:
             return True
@@ -148,6 +160,7 @@ class CostRouter:
             (self._costs.get(c, math.inf), c) for c in candidates
         ]
         if max_cost is not None:
+            max_cost = _require_nonnegative_finite("max_cost", max_cost)
             priced = [(p, c) for p, c in priced if p <= max_cost]
         if not priced:
             raise AgentNotFound(
