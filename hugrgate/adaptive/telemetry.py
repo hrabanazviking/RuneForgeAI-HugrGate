@@ -23,6 +23,7 @@ simply unlabeled, and learners must skip it (see slice 131).
 from __future__ import annotations
 
 import json
+import math
 import time
 import uuid
 from collections import OrderedDict
@@ -50,6 +51,19 @@ def _require_jsonable(value: Any, name: str) -> None:
     except (TypeError, ValueError) as exc:
         raise SpecError(
             f"telemetry field {name!r} is not JSON-serializable: {exc}") from exc
+
+
+def _finite_real(name: str, value: Any) -> float:
+    """A telemetry number must be a real, finite number (forge 2026-12-20).
+
+    Bare ``< 0`` / isinstance checks let NaN amounts and feature
+    values through (every comparison against NaN is False), and
+    json.dumps writes NaN as a bare NaN token, corrupting the JSONL
+    log for strict readers. Bool read as 1.0/0.0.
+    """
+    if isinstance(value, bool) or not isinstance(value, (int, float))             or not math.isfinite(value):
+        raise SpecError(f"{name} must be a finite number, got {value!r}")
+    return float(value)
 
 
 @dataclass
@@ -97,6 +111,8 @@ class RouteEvent:
         if missing:
             raise SpecError(
                 f"propensities missing candidates: {sorted(missing)}")
+        for name, prob in self.propensities.items():
+            _finite_real(f"propensity for {name!r}", prob)
         total = sum(self.propensities[c] for c in self.candidates)
         if abs(total - 1.0) > 1e-6:
             raise SpecError(
@@ -109,14 +125,15 @@ class RouteEvent:
             raise SpecError(
                 "propensity of the chosen arm must be positive (needed "
                 "for inverse-propensity weighting)")
+        _finite_real("immediate_quality", self.immediate_quality)
         if not 0.0 <= self.immediate_quality <= 1.0:
             raise SpecError(
                 f"immediate_quality out of [0,1]: {self.immediate_quality!r}")
         for fname, fval in self.features.items():
-            if not isinstance(fval, (int, float)):
-                raise SpecError(
-                    f"feature {fname!r} must be numeric, got {fval!r}")
+            _finite_real(f"feature {fname!r}", fval)
+        _finite_real("timestamp", self.timestamp)
         for num_name in ("latency_ms", "cost", "energy_wh"):
+            _finite_real(num_name, getattr(self, num_name))
             if getattr(self, num_name) < 0:
                 raise SpecError(
                     f"{num_name} must be >= 0, got {getattr(self, num_name)!r}")
