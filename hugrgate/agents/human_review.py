@@ -25,6 +25,7 @@ review sorts above everything, the same word the alerter uses.
 
 from __future__ import annotations
 
+import math
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -68,8 +69,13 @@ class ReviewItem:
             raise ValueError("item_id must be non-empty")
         if self.severity not in _SEVERITY_RANK:
             raise ValueError(f"unknown severity {self.severity!r}")
-        if self.sla_s <= 0:
-            raise ValueError("sla_s must be > 0")
+        if isinstance(self.sla_s, bool)                 or not isinstance(self.sla_s, (int, float))                 or not math.isfinite(self.sla_s) or self.sla_s <= 0:
+            raise ValueError(
+                f"sla_s must be a finite number > 0, got {self.sla_s!r}")
+        if isinstance(self.enqueued_at, bool)                 or not isinstance(self.enqueued_at, (int, float))                 or not math.isfinite(self.enqueued_at):
+            raise ValueError(
+                f"enqueued_at must be a finite number, "
+                f"got {self.enqueued_at!r}")
 
     def is_overdue(self, now: float) -> bool:
         """True when ``now`` is past the item's SLA."""
