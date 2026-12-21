@@ -161,8 +161,10 @@ class FlmEngine(LLMEngine):
 
 
 def build_flm_backend(model: str = DEFAULT_FLM_MODEL,
-                      base_url: str = DEFAULT_FLM_BASE_URL
+                      base_url: str = DEFAULT_FLM_BASE_URL,
+                      state_trim: str | None = None
                       ) -> LLMBackend:
     """An LLMBackend backed by a local FastFlowLM (NPU) endpoint."""
     return LLMBackend(engine=FlmEngine(model=model,
-                                       base_url=base_url))
+                                       base_url=base_url),
+                      state_trim=state_trim)
