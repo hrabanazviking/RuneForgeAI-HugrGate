@@ -55,14 +55,6 @@ from hugrgate.flm_backend import build_flm_backend  # noqa: E402
 from hugrgate.model_backend import SelectiveModelBackend  # noqa: E402
 
 
-#: FLM serve context length for the judge child (E3, HugrGate judge
-#: latency speedup campaign, 2026-12-21): the largest real judge
-#: prompt is 478 tokens + 32 output tokens = 510 < 1,024, and the
-#: smaller KV arena measured ~30 ms faster at every prompt shape
-#: with verdict parity unchanged (SC6 parity battery, 0 fails x3).
-FLM_CTX_LEN = 1024
-
-
 def _log(event: str, **fields) -> None:
     print(json.dumps({"ts": round(time.time(), 3),
                       "service": "hugrgate-resident",
@@ -95,8 +87,7 @@ class FlmSupervisor:
     def _spawn(self) -> None:
         self.child = subprocess.Popen(
             [self.flm_bin, "serve", self.model,
-             "--host", "127.0.0.1", "-p", str(self.port),
-             "--ctx-len", str(FLM_CTX_LEN)],
+             "--host", "127.0.0.1", "-p", str(self.port)],
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         _log("flm_spawned", pid=self.child.pid, model=self.model)
 
