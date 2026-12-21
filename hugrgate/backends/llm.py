@@ -17,6 +17,7 @@ Tests inject a mock engine — no model download required.
 
 from __future__ import annotations
 
+import os
 from collections.abc import Mapping
 from dataclasses import dataclass
 
@@ -26,6 +27,7 @@ from hugrgate.result import DecisionResult
 from hugrgate.runtimes import GenerationOptions
 from hugrgate.runtimes.llama_cpp import LlamaCppRuntime
 from hugrgate.spec import DecisionSpec
+from hugrgate.state_trim import STATE_TRIM_MODES, TrimReport, build_state_text
 
 __all__ = [
     "MAX_STATE_CHARS",
@@ -100,15 +102,29 @@ class LLMBackend(Backend):
         :class:`BackendUnavailable` on every evaluation.
     max_tokens: token budget per decision.
     timeout_s: per-decision timeout handed to the engine.
+    state_trim: prompt state-text trim mode — ``"off"`` (default)
+        or ``"minimal"``; see :mod:`hugrgate.state_trim`. When None, the
+        ``HUGRGATE_STATE_TRIM`` env var is read, falling back to
+        ``"off"``. The trim touches only the prompt text built here;
+        the caller's state dict is never mutated.
     """
 
     name = "local-llm"
 
     def __init__(self, engine: LLMEngine | None = None,
-                 max_tokens: int = 32, timeout_s: float = 30.0):
+                 max_tokens: int = 32, timeout_s: float = 30.0,
+                 state_trim: str | None = None):
         self.engine = engine
         self.max_tokens = max_tokens
         self.timeout_s = timeout_s
+        if state_trim is None:
+            state_trim = os.environ.get("HUGRGATE_STATE_TRIM", "off")
+        state_trim = str(state_trim).strip().lower()
+        if state_trim not in STATE_TRIM_MODES:
+            raise BackendError(
+                f"unknown state_trim mode {state_trim!r}; "
+                f"expected one of {list(STATE_TRIM_MODES)}")
+        self.state_trim = state_trim
 
     # -- constrained decoding --------------------------------------------
 
@@ -148,9 +164,19 @@ class LLMBackend(Backend):
 
     @staticmethod
     def _prompt(state: Mapping, spec: DecisionSpec,
-                allowed: list[str]) -> str:
-        state_text = " ".join(f"{k}={v}" for k, v in state.items())
+                allowed: list[str], state_trim: str = "off") -> str:
+        prompt, _report = LLMBackend._prompt_and_report(
+            state, spec, allowed, state_trim=state_trim)
+        return prompt
+
+    @staticmethod
+    def _prompt_and_report(state: Mapping, spec: DecisionSpec,
+                           allowed: list[str],
+                           state_trim: str = "off") -> tuple[str, TrimReport]:
+        state_text, report = build_state_text(
+            state, spec, allowed, mode=state_trim)
         state_text = state_text[:MAX_STATE_CHARS]
+        report.chars_after = len(state_text)
         if spec.type == "binary":
             question = spec.statement or "Is the statement supported?"
         elif spec.type == "categorical":
@@ -170,7 +196,7 @@ class LLMBackend(Backend):
             f"{definitions}"
             f"State: {state_text}\n"
             f"Question: {question}\n"
-            "Answer:")
+            "Answer:"), report
 
     # -- Backend contract ------------------------------------------------
 
@@ -182,6 +208,7 @@ class LLMBackend(Backend):
             "constrained_decoding": True,
             "max_tokens": self.max_tokens,
             "timeout_s": self.timeout_s,
+            "state_trim": self.state_trim,
         }
 
     def supports(self, spec: DecisionSpec) -> bool:
@@ -195,7 +222,8 @@ class LLMBackend(Backend):
                 "(e.g. LlamaCppEngine) or install the 'llm' extra",
                 backend=self.name)
         allowed = self._allowed_values(spec)
-        prompt = self._prompt(state, spec, allowed)
+        prompt, trim_report = self._prompt_and_report(
+            state, spec, allowed, state_trim=self.state_trim)
         try:
             choice = self.engine.generate(
                 prompt, allowed, self.max_tokens, self.timeout_s)
@@ -220,6 +248,12 @@ class LLMBackend(Backend):
             distribution = {o: (confidence if o == value else rest)
                             for o in space}
 
+        metadata: dict = {"constrained": True,
+                          "allowed_tokens": allowed,
+                          "max_tokens": self.max_tokens}
+        if self.state_trim != "off":
+            # Audit trail only — metadata is never fed to the model.
+            metadata.update(trim_report.metadata())
         return DecisionResult(
             value=value,
             probability=confidence,
@@ -227,9 +261,7 @@ class LLMBackend(Backend):
             uncertainty=1.0 - confidence,
             backend=self.name,
             model=self.engine.name,
-            metadata={"constrained": True,
-                      "allowed_tokens": allowed,
-                      "max_tokens": self.max_tokens})
+            metadata=metadata)
 
     def health(self) -> dict:
         return {"status": "ok" if self.engine is not None else "unavailable",
