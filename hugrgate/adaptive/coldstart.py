@@ -27,6 +27,7 @@ marketing number, and every shrinkage is auditable via
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from typing import Any
 
@@ -49,10 +50,15 @@ class ColdStartRouting:
             raise SpecError(
                 "ColdStartRouting needs BackendCompetenceProfiles, got "
                 f"{type(profiles).__name__}")
-        if not (isinstance(prior_strength, (int, float))
-                and prior_strength > 0):
+        if (isinstance(prior_strength, bool)
+                or not isinstance(prior_strength, (int, float))
+                or not math.isfinite(prior_strength)
+                or prior_strength <= 0):
             raise SpecError(
                 f"prior_strength must be > 0, got {prior_strength}")
+        if isinstance(maiden_voyages, bool)                 or not isinstance(maiden_voyages, int):
+            raise SpecError(
+                f"maiden_voyages must be an int, got {maiden_voyages!r}")
         if maiden_voyages < 1:
             raise SpecError(
                 f"maiden_voyages must be >= 1, got {maiden_voyages}")
