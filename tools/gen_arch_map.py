@@ -75,6 +75,7 @@ LAYERS: dict[str, list[str]] = {
         "hugrgate.core", "hugrgate.abstain", "hugrgate.threshold",
         "hugrgate.negotiate", "hugrgate.fallback", "hugrgate.timeout",
         "hugrgate.circuit", "hugrgate.privacy", "hugrgate.ladder",
+        "hugrgate.state_trim",  # judge-latency speedup T2 (2026-12-21): stdlib-only prompt trim helper used by backends.llm
     ],
     "privacy-fortress": [  # Campaign X — data sovereignty controls
         "hugrgate.privacy_audit", "hugrgate.privacy_crypto",

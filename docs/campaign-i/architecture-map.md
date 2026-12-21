@@ -83,6 +83,7 @@ flowchart TD
         circuit[circuit]
         privacy[privacy]
         ladder[ladder]
+        state_trim[state_trim]
     end
     subgraph privacy-fortress[privacy-fortress]
         privacy_audit[privacy_audit]
@@ -815,6 +816,7 @@ flowchart TD
     backends_llm --> runtimes
     backends_llm --> runtimes_llama_cpp
     backends_llm --> spec
+    backends_llm --> state_trim
     backends_logreg --> backend
     backends_logreg --> errors
     backends_logreg --> features
@@ -2310,7 +2312,7 @@ flowchart TD
 | contracts | `spec`, `result`, `backend`, `policy`, `validation`, `serde` |
 | contract-engine | `contracts`, `contracts.schema`, `contracts.negotiation`, `contracts.nested`, `contracts.hierarchy`, `contracts.composite`, `contracts.conditional`, `contracts.crossfield`, `contracts.ordinal`, `contracts.uncertainty`, `contracts.distributions`, `contracts.multilabel`, `contracts.cost`, `contracts.utility`, `contracts.risk`, `contracts.deadlines`, `contracts.context`, `contracts.features`, `contracts.explanations`, `contracts.inheritance`, `contracts.composition`, `contracts.templates`, `contracts.migration`, `contracts.lint`, `contracts.fuzz`, `contracts.conformance` |
 | local-runtimes | `runtimes`, `runtimes.bench_matrix`, `runtimes.conformance`, `runtimes.eviction`, `runtimes.gguf`, `runtimes.grammar`, `runtimes.health_probes`, `runtimes.jsonschema`, `runtimes.llama_cpp`, `runtimes.metadata`, `runtimes.mlx`, `runtimes.ollama`, `runtimes.onnx`, `runtimes.openvino`, `runtimes.packs`, `runtimes.probe`, `runtimes.residency`, `runtimes.structured`, `runtimes.tensorrt`, `runtimes.transformers_rt`, `runtimes.vllm`, `runtimes.warmup`, `runtimes.session_pool` |
-| runtime | `core`, `abstain`, `threshold`, `negotiate`, `fallback`, `timeout`, `circuit`, `privacy`, `ladder` |
+| runtime | `core`, `abstain`, `threshold`, `negotiate`, `fallback`, `timeout`, `circuit`, `privacy`, `ladder`, `state_trim` |
 | privacy-fortress | `privacy_audit`, `privacy_crypto`, `privacy_deletion`, `privacy_dryrun`, `privacy_exfil`, `privacy_explain`, `privacy_flow`, `privacy_jurisdiction`, `privacy_keys`, `privacy_labels`, `privacy_localonly`, `privacy_minimize`, `privacy_payload`, `privacy_pii`, `privacy_provenance`, `privacy_redact`, `privacy_retention`, `privacy_secrets`, `privacy_tokens`, `privacy_trust` |
 | routing | `routing`, `routing.architecture`, `routing.rungs`, `routing.synthesis`, `routing.capability`, `routing.confidence`, `routing.latency`, `routing.cost`, `routing.energy`, `routing.memory`, `routing.privacy`, `routing.hardware`, `routing.availability`, `routing.qos`, `routing.parallel`, `routing.hedged`, `routing.early_exit`, `routing.fallback`, `routing.dag`, `routing.explain`, `routing.replay`, `routing.simulate`, `routing.dsl`, `routing.fuzz` |
 | state | `provenance`, `health`, `drift`, `judgment_ledger`, `cache`, `models`, `features`, `bench`, `bench_report`, `log` |
@@ -2609,6 +2611,7 @@ flowchart TD
 | `backends.llm` | `runtimes` | no |
 | `backends.llm` | `runtimes.llama_cpp` | no |
 | `backends.llm` | `spec` | no |
+| `backends.llm` | `state_trim` | no |
 | `backends.logreg` | `backend` | no |
 | `backends.logreg` | `errors` | no |
 | `backends.logreg` | `features` | no |

@@ -5,7 +5,7 @@ explicit `__all__` contracts. Re-running on an unchanged tree
 yields byte-identical output; `tests/test_api_inventory.py` enforces
 that this document never drifts from the code.
 
-**Modules:** 482 · **public names:** 2849
+**Modules:** 483 · **public names:** 2855
 
 ## API stability policy
 
@@ -826,7 +826,7 @@ that this document never drifts from the code.
 | Name | Kind | Signature / value |
 |---|---|---|
 | `MAX_STATE_CHARS` | constant | `2000` |
-| `LLMBackend` | class | `(engine: 'LLMEngine | None' = None, max_tokens: 'int' = 32, timeout_s: 'float' = 30.0)` |
+| `LLMBackend` | class | `(engine: 'LLMEngine | None' = None, max_tokens: 'int' = 32, timeout_s: 'float' = 30.0, state_trim: 'str | None' = None)` |
 | `LLMChoice` | class | `(value: 'str', confidence: 'float') -> None` |
 | `LLMEngine` | class | `()` |
 | `LlamaCppEngine` | class | `(model_path: 'str', n_ctx: 'int' = 2048, temperature: 'float' = 0.0)` |
@@ -3170,7 +3170,7 @@ that this document never drifts from the code.
 | `DEFAULT_FLM_BASE_URL` | constant | `'http://127.0.0.1:52625'` |
 | `DEFAULT_FLM_MODEL` | constant | `'qwen3:0.6b'` |
 | `FlmEngine` | class | `(model: 'str' = 'qwen3:0.6b', base_url: 'str' = 'http://127.0.0.1:52625', timeout_s: 'float' = 60.0)` |
-| `build_flm_backend` | function | `(model: 'str' = 'qwen3:0.6b', base_url: 'str' = 'http://127.0.0.1:52625') -> 'LLMBackend'` |
+| `build_flm_backend` | function | `(model: 'str' = 'qwen3:0.6b', base_url: 'str' = 'http://127.0.0.1:52625', state_trim: 'str | None' = None) -> 'LLMBackend'` |
 
 ### `hugrgate.gauntlet`
 
@@ -3777,7 +3777,7 @@ that this document never drifts from the code.
 | `UNCALIBRATED_CONFIDENCE` | constant | `0.6` |
 | `OllamaEngine` | class | `(model: 'str' = 'gemma4viking4b:latest', base_url: 'str' = 'http://127.0.0.1:11434', timeout_s: 'float' = 60.0)` |
 | `SelectiveModelBackend` | class | `(primary: 'Backend | None' = None, model_backend: 'LLMBackend | None' = None)` |
-| `build_model_backend` | function | `(model: 'str' = 'gemma4viking4b:latest', base_url: 'str' = 'http://127.0.0.1:11434') -> 'LLMBackend'` |
+| `build_model_backend` | function | `(model: 'str' = 'gemma4viking4b:latest', base_url: 'str' = 'http://127.0.0.1:11434', state_trim: 'str | None' = None) -> 'LLMBackend'` |
 | `needs_model` | function | `(result: 'DecisionResult') -> 'bool'` |
 
 ### `hugrgate.models`
@@ -5219,6 +5219,17 @@ that this document never drifts from the code.
 |---|---|---|
 | `SPEC_TYPES` | constant | `('categorical', 'binary', 'ordinal', 'numeric', 'multilabel'` |
 | `DecisionSpec` | class | `(type: 'str', options: 'list[str] | None' = None, statement: 'str | None' = None, levels: 'list[str] | None' = None, minimum: 'float | None' = None, maximum: 'float | None' = None, labels: 'list[str] | None' = None, metadata: 'dict[str, Any]' = <factory>) -> None` |
+
+### `hugrgate.state_trim`
+
+| Name | Kind | Signature / value |
+|---|---|---|
+| `KNOWN_NOISE_KEYS` | constant | `frozenset({'cost', 'host', 'latency_ms', 'port', 'request_id` |
+| `STATE_TRIM_MODES` | constant | `('off', 'minimal')` |
+| `TrimReport` | class | `(mode: 'str' = 'off', chars_before: 'int' = 0, chars_after: 'int' = 0, dropped_fields: 'list[str]' = <factory>, truncated_fields: 'list[str]' = <factory>, trim_error: 'bool' = False) -> None` |
+| `build_state_text` | function | `(state: 'Mapping', spec: 'Any', allowed: 'list[str]', mode: 'str' = 'off') -> 'tuple[str, TrimReport]'` |
+| `spec_token_set` | function | `(spec: 'Any', allowed: 'list[str]') -> 'set[str]'` |
+| `trim_state_text` | function | `(state: 'Mapping', spec: 'Any', allowed: 'list[str]', mode: 'str' = 'minimal') -> 'tuple[str, TrimReport]'` |
 
 ### `hugrgate.supervision`
 

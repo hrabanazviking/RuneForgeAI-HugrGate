@@ -118,7 +118,7 @@ class LLMBackend(Backend):
         self.max_tokens = max_tokens
         self.timeout_s = timeout_s
         if state_trim is None:
-            state_trim = os.environ.get("HUGRGATE_STATE_TRIM", "off")
+            state_trim = os.environ.get("HUGRGATE_STATE_TRIM") or "off"
         state_trim = str(state_trim).strip().lower()
         if state_trim not in STATE_TRIM_MODES:
             raise BackendError(

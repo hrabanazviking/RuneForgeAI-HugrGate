@@ -12243,6 +12243,32 @@
       "sig": ""
     }
   },
+  "hugrgate.state_trim": {
+    "KNOWN_NOISE_KEYS": {
+      "kind": "constant",
+      "sig": ""
+    },
+    "STATE_TRIM_MODES": {
+      "kind": "constant",
+      "sig": ""
+    },
+    "TrimReport": {
+      "kind": "class",
+      "sig": "(mode: 'str' = 'off', chars_before: 'int' = 0, chars_after: 'int' = 0, dropped_fields: 'list[str]' = <factory>, truncated_fields: 'list[str]' = <factory>, trim_error: 'bool' = False) -> None"
+    },
+    "build_state_text": {
+      "kind": "function",
+      "sig": "(state: 'Mapping', spec: 'Any', allowed: 'list[str]', mode: 'str' = 'off') -> 'tuple[str, TrimReport]'"
+    },
+    "spec_token_set": {
+      "kind": "function",
+      "sig": "(spec: 'Any', allowed: 'list[str]') -> 'set[str]'"
+    },
+    "trim_state_text": {
+      "kind": "function",
+      "sig": "(state: 'Mapping', spec: 'Any', allowed: 'list[str]', mode: 'str' = 'minimal') -> 'tuple[str, TrimReport]'"
+    }
+  },
   "hugrgate.supervision": {
     "Supervisor": {
       "kind": "class",

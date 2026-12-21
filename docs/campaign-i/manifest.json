@@ -1,6 +1,6 @@
 {
-  "generated_utc": "2026-12-16T08:32:30.912048+00:00",
-  "module_count": 482,
+  "generated_utc": "2026-12-21T21:20:17.094118+00:00",
+  "module_count": 483,
   "modules": {
     "hugrgate.__init__": {
       "docstring": "HugrGate \u2014 local-first, model-agnostic probabilistic decision runtime.\n\nDeterministic where possible. Probabilistic where useful.\nGenerative only where necessary.",
@@ -322,7 +322,7 @@
         "random",
         "typing"
       ],
-      "loc": 171,
+      "loc": 182,
       "path": "hugrgate/adaptive/exploration.py",
       "public_defs": [
         "ExplorationConfig",
@@ -455,7 +455,7 @@
         "time",
         "typing"
       ],
-      "loc": 146,
+      "loc": 150,
       "path": "hugrgate/adaptive/rollback.py",
       "public_defs": [
         "Checkpoint",
@@ -538,12 +538,13 @@
         "dataclasses",
         "hugrgate",
         "json",
+        "math",
         "pathlib",
         "time",
         "typing",
         "uuid"
       ],
-      "loc": 360,
+      "loc": 377,
       "path": "hugrgate/adaptive/telemetry.py",
       "public_defs": [
         "RouteEvent",
@@ -613,10 +614,11 @@
         "heapq",
         "hugrgate",
         "itertools",
+        "math",
         "time",
         "typing"
       ],
-      "loc": 197,
+      "loc": 223,
       "path": "hugrgate/agents/attention.py",
       "public_defs": [
         "AttentionConfig",
@@ -659,9 +661,10 @@
         "__future__",
         "dataclasses",
         "hugrgate",
+        "math",
         "typing"
       ],
-      "loc": 152,
+      "loc": 175,
       "path": "hugrgate/agents/budgets.py",
       "public_defs": [
         "DecisionBudget",
@@ -735,7 +738,7 @@
         "math",
         "typing"
       ],
-      "loc": 168,
+      "loc": 181,
       "path": "hugrgate/agents/cost.py",
       "public_defs": [
         "CostLedger",
@@ -757,7 +760,7 @@
         "hugrgate",
         "typing"
       ],
-      "loc": 163,
+      "loc": 168,
       "path": "hugrgate/agents/disagreement.py",
       "public_defs": [
         "Resolution",
@@ -795,10 +798,11 @@
         "collections",
         "dataclasses",
         "hugrgate",
+        "math",
         "time",
         "typing"
       ],
-      "loc": 178,
+      "loc": 185,
       "path": "hugrgate/agents/escalation.py",
       "public_defs": [
         "Escalation",
@@ -813,9 +817,10 @@
       "docstring": "Agent Nervous System (Campaign XVI) \u2014 agent confidence fusion.\n\nSlice 391.  Dispatch (386) fans out; several agents answer; now\n*one* answer must win.  :func:`fuse_confidences` reconciles\nweighted agent votes into a single label + confidence:\n\n- ``\"weighted\"`` \u2014 each label's mass is ``\u03a3 weight\u00b7confidence``;\n  the winner is the heaviest label and its fused confidence is\n  the weight-normalized mean confidence of its supporters;\n- ``\"majority\"`` \u2014 most votes wins (one agent, one vote);\n  ties break toward the higher total confidence, then the\n  lexicographically smallest label \u2014 deterministic, always;\n- ``\"max_conf\"`` \u2014 the single most confident vote wins outright\n  (for when one specialist should overrule the crowd).\n\n:func:`disagreement` scores 0..1 how split the vote was \u2014\n``1 - winner_mass/total_mass`` \u2014 so the disagreement handler\n(392) knows when fusion was a coin flip wearing a winner's\nmask.  Zero-mass votes (all weights 0) are a ``ValueError``:\nfusion with no evidence is not fusion.",
       "imports": [
         "__future__",
-        "dataclasses"
+        "dataclasses",
+        "math"
       ],
-      "loc": 129,
+      "loc": 140,
       "path": "hugrgate/agents/fusion.py",
       "public_defs": [
         "AgentVote",
@@ -855,10 +860,11 @@
         "collections",
         "dataclasses",
         "hugrgate",
+        "math",
         "time",
         "typing"
       ],
-      "loc": 219,
+      "loc": 225,
       "path": "hugrgate/agents/human_review.py",
       "public_defs": [
         "ReviewItem",
@@ -903,7 +909,7 @@
         "dataclasses",
         "hugrgate"
       ],
-      "loc": 152,
+      "loc": 154,
       "path": "hugrgate/agents/loopbreak.py",
       "public_defs": [
         "LoopEvent",
@@ -1115,7 +1121,7 @@
         "hugrgate",
         "time"
       ],
-      "loc": 204,
+      "loc": 210,
       "path": "hugrgate/agents/runaway.py",
       "public_defs": [
         "RunawayLimits",
@@ -1441,7 +1447,7 @@
         "hugrgate",
         "time"
       ],
-      "loc": 156,
+      "loc": 164,
       "path": "hugrgate/autotune/limits.py",
       "public_defs": [
         "SafetyLimits",
@@ -1991,9 +1997,10 @@
         "__future__",
         "collections",
         "dataclasses",
-        "hugrgate"
+        "hugrgate",
+        "os"
       ],
-      "loc": 244,
+      "loc": 276,
       "path": "hugrgate/backends/llm.py",
       "public_defs": [
         "LLMChoice",
@@ -2100,11 +2107,12 @@
       "imports": [
         "__future__",
         "hugrgate",
+        "math",
         "threading",
         "time",
         "typing"
       ],
-      "loc": 207,
+      "loc": 215,
       "path": "hugrgate/backpressure.py",
       "public_defs": [
         "TokenBucket",
@@ -2172,12 +2180,13 @@
         "hashlib",
         "hugrgate",
         "json",
+        "math",
         "pickle",
         "threading",
         "time",
         "typing"
       ],
-      "loc": 326,
+      "loc": 333,
       "path": "hugrgate/cache.py",
       "public_defs": [
         "cache_key",
@@ -3354,11 +3363,12 @@
         "__future__",
         "collections",
         "hugrgate",
+        "math",
         "threading",
         "time",
         "typing"
       ],
-      "loc": 174,
+      "loc": 203,
       "path": "hugrgate/circuit.py",
       "public_defs": [
         "CircuitBreaker",
@@ -4436,7 +4446,7 @@
         "math",
         "typing"
       ],
-      "loc": 321,
+      "loc": 335,
       "path": "hugrgate/contracts/distributions.py",
       "public_defs": [
         "shannon_entropy",
@@ -5012,7 +5022,7 @@
         "time",
         "typing"
       ],
-      "loc": 250,
+      "loc": 282,
       "path": "hugrgate/drift.py",
       "public_defs": [
         "population_stability_index",
@@ -5721,7 +5731,7 @@
         "time",
         "typing"
       ],
-      "loc": 330,
+      "loc": 354,
       "path": "hugrgate/ensemble/base.py",
       "public_defs": [
         "MemberVote",
@@ -5746,7 +5756,7 @@
         "time",
         "typing"
       ],
-      "loc": 163,
+      "loc": 165,
       "path": "hugrgate/ensemble/batch.py",
       "public_defs": [
         "batch_collect_votes"
@@ -6872,7 +6882,7 @@
         "hugrgate",
         "typing"
       ],
-      "loc": 199,
+      "loc": 205,
       "path": "hugrgate/fallback.py",
       "public_defs": [
         "FallbackChain",
@@ -6960,7 +6970,7 @@
         "typing",
         "urllib"
       ],
-      "loc": 168,
+      "loc": 170,
       "path": "hugrgate/flm_backend.py",
       "public_defs": [
         "FlmEngine",
@@ -7408,10 +7418,11 @@
         "collections",
         "dataclasses",
         "hugrgate",
+        "math",
         "threading",
         "typing"
       ],
-      "loc": 193,
+      "loc": 210,
       "path": "hugrgate/health.py",
       "public_defs": [
         "BackendStats",
@@ -7484,12 +7495,13 @@
       "imports": [
         "__future__",
         "json",
+        "math",
         "os",
         "time",
         "typing",
         "urllib"
       ],
-      "loc": 203,
+      "loc": 214,
       "path": "hugrgate/judge_client.py",
       "public_defs": [
         "judge_url",
@@ -7511,11 +7523,12 @@
         "collections",
         "hashlib",
         "json",
+        "math",
         "os",
         "threading",
         "time"
       ],
-      "loc": 125,
+      "loc": 141,
       "path": "hugrgate/judgment_ledger.py",
       "public_defs": [
         "canonical_digest",
@@ -8205,7 +8218,7 @@
         "typing",
         "urllib"
       ],
-      "loc": 238,
+      "loc": 240,
       "path": "hugrgate/model_backend.py",
       "public_defs": [
         "OllamaEngine",
@@ -8917,9 +8930,10 @@
         "__future__",
         "dataclasses",
         "hugrgate",
+        "math",
         "typing"
       ],
-      "loc": 101,
+      "loc": 121,
       "path": "hugrgate/policy.py",
       "public_defs": [
         "DecisionPolicy",
@@ -8935,11 +8949,12 @@
         "collections",
         "httpx",
         "hugrgate",
+        "math",
         "threading",
         "time",
         "typing"
       ],
-      "loc": 309,
+      "loc": 314,
       "path": "hugrgate/pool.py",
       "public_defs": [
         "PooledHandle",
@@ -9650,10 +9665,11 @@
         "__future__",
         "collections",
         "dataclasses",
+        "math",
         "os",
         "pathlib"
       ],
-      "loc": 127,
+      "loc": 157,
       "path": "hugrgate/rag/config.py",
       "public_defs": [
         "RagConfig",
@@ -9690,7 +9706,7 @@
         "hugrgate",
         "typing"
       ],
-      "loc": 100,
+      "loc": 141,
       "path": "hugrgate/result.py",
       "public_defs": [
         "DecisionResult",
@@ -10922,12 +10938,13 @@
         "dataclasses",
         "hugrgate",
         "itertools",
+        "math",
         "statistics",
         "threading",
         "time",
         "typing"
       ],
-      "loc": 633,
+      "loc": 636,
       "path": "hugrgate/scheduler.py",
       "public_defs": [
         "AdaptiveBatchController",
@@ -11652,15 +11669,35 @@
         "__future__",
         "dataclasses",
         "hugrgate",
+        "math",
         "typing"
       ],
-      "loc": 138,
+      "loc": 148,
       "path": "hugrgate/spec.py",
       "public_defs": [
         "DecisionSpec",
         "value_space",
         "to_dict",
         "from_dict"
+      ]
+    },
+    "hugrgate.state_trim": {
+      "docstring": "Minimal state-text trimming for the LLM judge prompt.\n\nHugrGate judge-latency speedup campaign, Lever 1 / slice T2\n(2026-12-21). The model prompt is built in exactly one place \u2014\n:meth:`hugrgate.backends.llm.LLMBackend._prompt` \u2014 and the trim lives\ninside that construction only. The state mapping itself is never\nmutated and never trimmed anywhere else: the same dict keeps feeding\nthe keyword rules backend, the ``needs_model`` routing gate and the\njudgment ledger bit-identically.\n\nThis is the T2 \"minimal\" cut. It replaces the T1 \"conservative\" cut,\nwhich FAILED the SC6 verdict-parity battery deterministically\n(TRIM_T1_BATTERY_RESULT.md: N03 verdict change from nested-state\nhandling, E01 drift after its only field ``summary`` was dropped as\na duplicate value, N02 drift from nested flattening, E08 drift from\ntruncating ``summary``). T2 is engineered to avoid every one of\nthose failure modes by construction:\n\n- ONE transformation only: drop TOP-LEVEL state fields whose key\n  exactly matches the known-noise name set (identifiers, trace /\n  span / session ids, timestamps, ``*_at`` / ``*_time`` / ``*_hash``\n  suffixes, ``latency_ms``, ``cost``, ``url`` / ``host`` / ``port``,\n  ``version``; a bare ``id`` only when its value looks like a\n  >=16-char hex/UUID identifier). Unknown fields are NEVER dropped\n  by name.\n- Spec-overlap veto: if a noise-named key's tokens overlap the spec\n  statement / allowed tokens / option_definitions, the field is\n  KEPT (paranoia guard, as in T1's overlap rule).\n- FORBIDDEN in minimal mode: truncation of any value,\n  duplicate-value dropping, nested flattening or any nested\n  mutation, dropping any non-noise field for any reason. Values are\n  rendered exactly as the untrimmed construction renders them\n  (``f\"{k}={v}\"``), so a state with no noise fields renders\n  BYTE-IDENTICAL to trim-off.\n\nModes (``LLMBackend(state_trim=...)``, env override\n``HUGRGATE_STATE_TRIM``):\n\n- ``\"off\"`` (default) \u2014 today's untrimmed construction, byte for byte.\n- ``\"minimal\"`` \u2014 the T2 cut above. The failed T1\n  ``\"conservative\"`` / ``\"aggressive\"`` modes are NOT carried into\n  this branch; naming one raises :class:`BackendError` at backend\n  construction, like any other invalid mode.\n\nDegrade contract: :func:`build_state_text` never raises for the\nminimal path as used by ``_prompt`` \u2014 the caller wraps the trim in a\nfallback to the untrimmed construction and records ``trim_error``\nin the report. An empty-after-trim state renders as the empty\nstring, exactly as an empty state does today.",
+      "imports": [
+        "__future__",
+        "collections",
+        "dataclasses",
+        "re",
+        "typing"
+      ],
+      "loc": 190,
+      "path": "hugrgate/state_trim.py",
+      "public_defs": [
+        "TrimReport",
+        "spec_token_set",
+        "trim_state_text",
+        "build_state_text",
+        "metadata"
       ]
     },
     "hugrgate.supervision": {
@@ -11670,12 +11707,13 @@
         "collections",
         "dataclasses",
         "hugrgate",
+        "math",
         "threading",
         "time",
         "traceback",
         "typing"
       ],
-      "loc": 318,
+      "loc": 323,
       "path": "hugrgate/supervision.py",
       "public_defs": [
         "WorkerContext",
@@ -11699,9 +11737,10 @@
         "collections",
         "dataclasses",
         "hugrgate",
+        "math",
         "typing"
       ],
-      "loc": 213,
+      "loc": 228,
       "path": "hugrgate/threshold.py",
       "public_defs": [
         "NumericBand",
@@ -11722,10 +11761,11 @@
         "__future__",
         "collections",
         "hugrgate",
+        "math",
         "threading",
         "typing"
       ],
-      "loc": 169,
+      "loc": 190,
       "path": "hugrgate/timeout.py",
       "public_defs": [
         "run_with_deadline",
@@ -11789,12 +11829,13 @@
         "copy",
         "hugrgate",
         "json",
+        "math",
         "threading",
         "time",
         "types",
         "typing"
       ],
-      "loc": 345,
+      "loc": 348,
       "path": "hugrgate/zerocopy.py",
       "public_defs": [
         "FrozenDecisionResult",
@@ -11881,6 +11922,7 @@
     "test_api_inventory.py",
     "test_arch_map.py",
     "test_async_readiness.py",
+    "test_attention_validation_hardening.py",
     "test_autotune_451_controller.py",
     "test_autotune_452_objectives.py",
     "test_autotune_453_constraints.py",
@@ -11907,9 +11949,13 @@
     "test_autotune_474_benchmark.py",
     "test_autotune_475_release.py",
     "test_autotune_dryrun_dusk_c17.py",
+    "test_autotune_limits_validation_hardening.py",
     "test_backend_registry.py",
+    "test_backpressure_validation_hardening.py",
     "test_benchmark_determinism_dusk_s11.py",
+    "test_budget_validation_hardening.py",
     "test_cache_config_errors_dusk_d2.py",
+    "test_cache_validation_hardening.py",
     "test_calib_adversarial.py",
     "test_calib_aleatoric.py",
     "test_calib_autoselect.py",
@@ -11958,6 +12004,7 @@
     "test_chaos_retry_budget.py",
     "test_chaos_scorecard.py",
     "test_chaos_soak.py",
+    "test_circuit_validation_hardening.py",
     "test_claimtest.py",
     "test_cluster_auth.py",
     "test_cluster_backpressure.py",
@@ -12012,7 +12059,9 @@
     "test_contracts_048.py",
     "test_contracts_049.py",
     "test_contracts_050.py",
+    "test_contracts_entropy_validation_hardening.py",
     "test_corpus.py",
+    "test_cost_validation_hardening.py",
     "test_coverage_attack.py",
     "test_daemon_shutdown_regression.py",
     "test_dead_code.py",
@@ -12040,11 +12089,12 @@
     "test_deveco_442_gallery.py",
     "test_deveco_443_cookbook.py",
     "test_deveco_444_compat.py",
-    "test_deveco_446_docker.py",
     "test_deveco_447_systemd.py",
     "test_deveco_448_windows.py",
     "test_deveco_449_macos.py",
     "test_deveco_450_release_gate.py",
+    "test_disagreement_validation_hardening.py",
+    "test_drift_validation_hardening.py",
     "test_dusk_18_decide_provenance_summary.py",
     "test_edge_affinity.py",
     "test_edge_bench.py",
@@ -12088,7 +12138,10 @@
     "test_ensemble_123_adversarial.py",
     "test_ensemble_124_benchmarks.py",
     "test_ensemble_125_release.py",
+    "test_ensemble_weight_validation_hardening.py",
+    "test_entropy_validation_hardening.py",
     "test_errors.py",
+    "test_escalation_validation_hardening.py",
     "test_evlab_351_api.py",
     "test_evlab_352_manifest.py",
     "test_evlab_353_versioning.py",
@@ -12114,8 +12167,11 @@
     "test_evlab_373_gates.py",
     "test_evlab_374_report.py",
     "test_evlab_375_release.py",
+    "test_exploration_validation_hardening.py",
     "test_fallback_explain.py",
+    "test_fallback_safe_default_hardening.py",
     "test_foundation.py",
+    "test_fusion_validation_hardening.py",
     "test_gauntlet_476_freeze.py",
     "test_gauntlet_477_install.py",
     "test_gauntlet_478_pymatrix.py",
@@ -12143,10 +12199,14 @@
     "test_gauntlet_500_release.py",
     "test_health_quarantine_recovery.py",
     "test_health_snapshot.py",
+    "test_health_validation_hardening.py",
     "test_hugrgate_npu_flm_backend.py",
+    "test_human_review_validation_hardening.py",
     "test_import_cycles.py",
     "test_judge_client.py",
+    "test_judge_timeout_hardening.py",
     "test_ladder.py",
+    "test_ledger_latency_hardening.py",
     "test_localrt_151_interface.py",
     "test_localrt_152_llamacpp.py",
     "test_localrt_153_ollama.py",
@@ -12173,6 +12233,7 @@
     "test_localrt_174_bench_matrix.py",
     "test_logging.py",
     "test_logschema_coverage.py",
+    "test_loopbreak_validation_hardening.py",
     "test_memory_access.py",
     "test_memory_adversarial.py",
     "test_memory_assisted_calibration.py",
@@ -12239,6 +12300,8 @@
     "test_perf_298_perfgate.py",
     "test_perf_299_millionbench.py",
     "test_policy_invariants.py",
+    "test_policy_validation_hardening.py",
+    "test_pool_validation_hardening.py",
     "test_privacy_audit.py",
     "test_privacy_bench_249.py",
     "test_privacy_classification.py",
@@ -12266,11 +12329,15 @@
     "test_privacy_trust.py",
     "test_provenance_integrity.py",
     "test_rag_bifrost.py",
+    "test_rag_config_validation_hardening.py",
     "test_release_gate.py",
     "test_repo_truth.py",
     "test_resource_lifecycle.py",
+    "test_result_distribution_hardening.py",
     "test_result_invariants.py",
     "test_result_summarize.py",
+    "test_result_validation_hardening.py",
+    "test_rollback_validation_hardening.py",
     "test_routing_051.py",
     "test_routing_052.py",
     "test_routing_053.py",
@@ -12296,6 +12363,8 @@
     "test_routing_073.py",
     "test_routing_074.py",
     "test_routing_latency_errors.py",
+    "test_runaway_validation_hardening.py",
+    "test_scheduler_validation_hardening.py",
     "test_sec_401_threat_model.py",
     "test_sec_402_attack_surface.py",
     "test_sec_403_depscan.py",
@@ -12325,19 +12394,26 @@
     "test_server_request_id_dusk_c15.py",
     "test_service.py",
     "test_slice_009_client_retry.py",
+    "test_spec_validation_hardening.py",
+    "test_state_trim.py",
     "test_state_validation.py",
     "test_static_analysis.py",
     "test_supervision_escalation_payload_dusk.py",
+    "test_supervision_validation_hardening.py",
     "test_taxonomy.py",
+    "test_telemetry_validation_hardening.py",
     "test_thread_safety.py",
+    "test_threshold_validation_hardening.py",
     "test_timeout_deadline_explain.py",
+    "test_timeout_validation_hardening.py",
     "test_tviheimr_hg_t1_decision_server.py",
     "test_tviheimr_hg_t2_model_backend.py",
     "test_tviheimr_hg_t3_triage.py",
     "test_tviheimr_hg_t4_reflex.py",
     "test_tviheimr_hg_t5_salience.py",
     "test_tviheimr_hg_t6_ledger.py",
-    "test_typecheck.py"
+    "test_typecheck.py",
+    "test_workloads_v1.py"
   ],
-  "total_loc": 103880
+  "total_loc": 104564
 }

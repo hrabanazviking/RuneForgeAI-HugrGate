@@ -87,7 +87,13 @@ BACKEND_ALLOWED = CONTRACTS | {"hugrgate.features", "hugrgate.models",
                                # guard. serde_guards is foundation-clean
                                # (imports only hugrgate.errors), so this
                                # is a deliberate, acyclic layering grant.
-                               "hugrgate.security.serde_guards"}
+                               "hugrgate.security.serde_guards",
+                               # Judge-latency speedup T2 (2026-12-21):
+                               # state_trim is stdlib-only (imports no
+                               # hugrgate module), so backends.llm building
+                               # its prompt through it is a deliberate,
+                               # acyclic layering grant like serde_guards.
+                               "hugrgate.state_trim"}
 CALIB_ALLOWED = {
     "hugrgate.errors", "hugrgate.backend",
     "hugrgate.result", "hugrgate.spec",
