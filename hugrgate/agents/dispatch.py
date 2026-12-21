@@ -99,10 +99,12 @@ class MultiAgentDispatch:
             raise ValueError(f"strategy must be one of {STRATEGIES}")
         if not calls:
             raise ValueError("calls must not be empty")
-        if strategy == "quorum" and quorum > len(calls):
-            raise ValueError("quorum cannot exceed the number of agents")
+        if isinstance(quorum, bool) or not isinstance(quorum, int):
+            raise ValueError(f"quorum must be an int, got {quorum!r}")
         if quorum < 1:
             raise ValueError("quorum must be >= 1")
+        if strategy == "quorum" and quorum > len(calls):
+            raise ValueError("quorum cannot exceed the number of agents")
 
         results: dict[str, AgentCallResult] = {}
         for agent_id, fn in calls.items():
