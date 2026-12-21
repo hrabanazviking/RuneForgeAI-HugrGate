@@ -37,6 +37,19 @@ __all__ = [
 ]
 
 
+def _real_int(name: str, value: object) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise SpecError(f"{name} must be an int, got {value!r}")
+    return value
+
+
+def _finite_real(name: str, value: object) -> float:
+    if (isinstance(value, bool) or not isinstance(value, (int, float))
+            or not math.isfinite(value)):
+        raise SpecError(f"{name} must be a finite real, got {value!r}")
+    return float(value)
+
+
 def wilson_lower_bound(successes: int, trials: int,
                        z: float = 1.96) -> float:
     """Wilson score interval lower bound for a success proportion.
@@ -44,6 +57,11 @@ def wilson_lower_bound(successes: int, trials: int,
     ``z=1.96`` is the 95% interval. Zero trials → 0.0: no evidence is
     not evidence of competence.
     """
+    successes = _real_int("successes", successes)
+    trials = _real_int("trials", trials)
+    z = _finite_real("z", z)
+    if z <= 0:
+        raise SpecError(f"z must be > 0, got {z}")
     if trials < 0 or successes < 0 or successes > trials:
         raise SpecError(
             f"invalid (successes={successes}, trials={trials})")
@@ -72,10 +90,13 @@ class CompetenceProfile:
         if not isinstance(self.backend, str) or not self.backend:
             raise SpecError("profile backend must be a non-empty string")
         for attr in ("attempts", "successes"):
-            if getattr(self, attr) < 0:
+            if _real_int(attr, getattr(self, attr)) < 0:
                 raise SpecError(f"{attr} must be >= 0")
         if self.successes > self.attempts:
             raise SpecError("successes cannot exceed attempts")
+        for attr in ("quality_sum", "latency_sum_ms", "cost_sum"):
+            if _finite_real(attr, getattr(self, attr)) < 0:
+                raise SpecError(f"{attr} must be >= 0")
 
     @property
     def mean_quality(self) -> float:
@@ -129,6 +150,8 @@ class BackendCompetenceProfiles:
     """Registry of per-backend competence profiles."""
 
     def __init__(self, *, success_threshold: float = 0.7) -> None:
+        success_threshold = _finite_real(
+            "success_threshold", success_threshold)
         if not 0.0 < success_threshold <= 1.0:
             raise SpecError(
                 f"success_threshold must be in (0,1], got {success_threshold}")
@@ -153,9 +176,11 @@ class BackendCompetenceProfiles:
         """Fold one labeled outcome into a backend's profile."""
         if not isinstance(backend, str) or not backend:
             raise SpecError("backend name must be a non-empty string")
+        quality = _finite_real("quality", quality)
         if not 0.0 <= quality <= 1.0:
             raise SpecError(f"quality out of [0,1]: {quality!r}")
-        if latency_ms < 0 or cost < 0:
+        if (_finite_real("latency_ms", latency_ms) < 0
+                or _finite_real("cost", cost) < 0):
             raise SpecError("latency_ms and cost must be >= 0")
         profile = self._get_or_create(backend)
         profile.attempts += 1
