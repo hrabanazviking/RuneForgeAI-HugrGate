@@ -55,12 +55,28 @@ from hugrgate.flm_backend import build_flm_backend  # noqa: E402
 from hugrgate.model_backend import SelectiveModelBackend  # noqa: E402
 
 
-#: FLM serve context length for the judge child (E3, HugrGate judge
-#: latency speedup campaign, 2026-12-21): the largest real judge
-#: prompt is 478 tokens + 32 output tokens = 510 < 1,024, and the
-#: smaller KV arena measured ~30 ms faster at every prompt shape
-#: with verdict parity unchanged (SC6 parity battery, 0 fails x3).
-FLM_CTX_LEN = 1024
+#: FLM serve context length for the judge child (E3b, HugrGate
+#: judge latency speedup campaign, 2026-12-21). The bound behind
+#: this value is demonstrated, not assumed: the state side is
+#: provably <= 8,000 tokens -- the judge prompt caps state text
+#: at 2,000 characters and the tokenizer's byte-fallback ceiling
+#: is 4 tokens per codepoint, a ceiling SC6 Wave 7 showed the
+#: densest encodings actually attain. The demonstrated worst
+#: total prompt is 8,158 tokens (Tangut state x largest corpus
+#: spec), + 32 output tokens = 8,190. 16,384 is a x2 margin over
+#: that worst total, and the margin is SPEC-SIDE headroom.
+#: Residual, stated plainly: spec statement/definitions are
+#: uncapped, so no finite ctx proves the bound -- the stock
+#: 32,768 carries the same formal property, only further out; a
+#: spec crafted far beyond any demonstrated spec could still
+#: truncate here where stock would not. Latency at 16,384
+#: (SC3 Wave 4, SC1 shapes): -15.2 / -17.9 / -19.7 ms; dense
+#: ~8k-token shapes -70 to -140 ms. Parity: the 1024 and 16384
+#: batteries were run by SC3; the token bound and corpus v3 are
+#: SC6 Wave 7; the independent gating PASS at 16384 is SC6
+#: Wave 8 (SC9 re-review: PASS-WITH-CONDITIONS, E02 FAIL
+#: discharged under the Non-Reproduction Rule).
+FLM_CTX_LEN = 16384
 
 
 def _log(event: str, **fields) -> None:
