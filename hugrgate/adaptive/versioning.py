@@ -91,6 +91,20 @@ class AdaptivePolicyVersioning:
                        parent_id: str | None = None,
                        note: str = "") -> PolicyVersion:
         """Mint a new immutable version from a policy state dict."""
+        # Daily forge 2026-12-24: validate the boundary — a
+        # non-Mapping state used to escape as raw TypeError/
+        # ValueError (or, as a list of pairs, silently mint a
+        # version), a non-string note was stored verbatim in the
+        # immutable record, and an unhashable parent_id crashed
+        # the membership test with a raw TypeError.
+        if not isinstance(state, Mapping):
+            raise SpecError(
+                f"state must be a mapping, got {type(state).__name__}")
+        if not isinstance(note, str):
+            raise SpecError(f"note must be a str, got {note!r}")
+        if parent_id is not None and not isinstance(parent_id, str):
+            raise SpecError(
+                f"parent_id must be a str or None, got {parent_id!r}")
         if parent_id is not None and parent_id not in self._versions:
             raise SpecError(
                 f"parent version {parent_id!r} does not exist")
