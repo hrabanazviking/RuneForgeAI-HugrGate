@@ -22,6 +22,7 @@ version changes are explicit, never silent overwrites.
 
 from __future__ import annotations
 
+import math
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -45,6 +46,27 @@ class RegisteredAgent:
     health_note: str = ""
     registered_at: float = 0.0
 
+    def __post_init__(self) -> None:
+        # Daily forge 2026-12-24: the health flag drives every
+        # healthy_only lookup — a truthy string like "false" must
+        # never be stored as healthy, and endpoint/note/timestamps
+        # keep their declared types instead of poisoning the entry.
+        if not isinstance(self.healthy, bool):
+            raise ValueError(
+                f"healthy must be a bool, got {self.healthy!r}")
+        if not isinstance(self.endpoint, str):
+            raise ValueError(
+                f"endpoint must be a str, got {self.endpoint!r}")
+        if not isinstance(self.health_note, str):
+            raise ValueError(
+                f"health_note must be a str, got {self.health_note!r}")
+        if (isinstance(self.registered_at, bool)
+                or not isinstance(self.registered_at, (int, float))
+                or not math.isfinite(self.registered_at)):
+            raise ValueError(
+                "registered_at must be a finite real, got "
+                f"{self.registered_at!r}")
+
     @property
     def agent_id(self) -> str:
         """The agent's id (from its contract)."""
@@ -57,6 +79,8 @@ class AgentRegistry:
     def __init__(
         self, *, clock: Callable[[], float] | None = None
     ) -> None:
+        if clock is not None and not callable(clock):
+            raise ValueError(f"clock must be callable, got {clock!r}")
         self._clock = clock or time.monotonic
         self._agents: dict[str, RegisteredAgent] = {}
 
@@ -104,10 +128,17 @@ class AgentRegistry:
         self._agents[agent_id] = updated
         return updated
 
+    @staticmethod
+    def _check_healthy_only(healthy_only: bool) -> None:
+        if not isinstance(healthy_only, bool):
+            raise ValueError(
+                f"healthy_only must be a bool, got {healthy_only!r}")
+
     def find_by_capability(
         self, capability: str, *, healthy_only: bool = True
     ) -> tuple[RegisteredAgent, ...]:
         """Agents declaring ``capability`` (healthy first)."""
+        self._check_healthy_only(healthy_only)
         found = [
             e for e in self._agents.values()
             if e.contract.has_capability(capability)
@@ -119,6 +150,7 @@ class AgentRegistry:
         self, intent: str, *, healthy_only: bool = True
     ) -> tuple[RegisteredAgent, ...]:
         """Agents handling ``intent`` (healthy first)."""
+        self._check_healthy_only(healthy_only)
         found = [
             e for e in self._agents.values()
             if e.contract.handles_intent(intent)
@@ -130,6 +162,7 @@ class AgentRegistry:
         self, tool: str, *, healthy_only: bool = True
     ) -> tuple[RegisteredAgent, ...]:
         """Agents allowed ``tool`` by contract (healthy first)."""
+        self._check_healthy_only(healthy_only)
         found = [
             e for e in self._agents.values()
             if e.contract.may_use_tool(tool)
