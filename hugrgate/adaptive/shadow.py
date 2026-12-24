@@ -70,6 +70,17 @@ class RouterShadowMode:
             raise SpecError(
                 f"RouterShadowMode needs a TelemetryStore, got "
                 f"{type(store).__name__}")
+        # Daily forge 2026-12-24: enabled must be a real bool — the
+        # string "false" is truthy and would log shadow decisions
+        # for a mode configured off; policy_version flows into every
+        # RouteEvent, so it must be a non-empty string.
+        if not isinstance(enabled, bool):
+            raise SpecError(
+                f"enabled must be a bool, got {enabled!r}")
+        if not isinstance(policy_version, str) or not policy_version:
+            raise SpecError(
+                "policy_version must be a non-empty str, got "
+                f"{policy_version!r}")
         self.store = store
         self.enabled = enabled
         self.policy_version = policy_version
