@@ -147,6 +147,17 @@ class AgentSimulator:
         self, agent_id: str, behavior: str | Behavior
     ) -> None:
         """Register a scripted agent."""
+        # Daily forge 2026-12-24: reject unusable registrations at
+        # add time — a non-callable behavior used to be stored and
+        # crash run() mid-script with a raw TypeError, and an
+        # empty/non-string id can never match a script step.
+        if not isinstance(agent_id, str) or not agent_id:
+            raise ValueError(
+                f"agent_id must be a non-empty str, got {agent_id!r}")
+        if not isinstance(behavior, str) and not callable(behavior):
+            raise ValueError(
+                "behavior must be a behavior name or a callable, got "
+                f"{behavior!r}")
         if isinstance(behavior, str):
             if behavior not in _BUILTINS:
                 raise ValueError(
@@ -167,6 +178,10 @@ class AgentSimulator:
         Each entry: ``{"ticket", "from", "to", "intent"}``.
         ``faults`` run before each step (chaos hooks).
         """
+        if seed is not None and (isinstance(seed, bool)
+                                 or not isinstance(seed, int)):
+            raise ValueError(
+                f"seed must be an int or None, got {seed!r}")
         rng = random.Random(seed)
         counts = {"successes": 0, "failures": 0, "loops": 0,
                   "runaways": 0, "escalations": 0}
