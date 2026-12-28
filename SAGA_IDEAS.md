@@ -186,3 +186,17 @@ Default branch `main` at [`2856859dfba0`](https://github.com/hrabanazviking/Rune
 6. In delayed.py ingest, apply expiration accounting before refusing a full pending queue (or surface a specific sweep-required receipt); prevents stale entries masquerading as capacity in a fake-clock full-queue test.
 7. In delayed.py DelayedLabel.age, make the boundary for future-dated receipt timestamps explicit rather than indefinitely extending TTL; test bounded clock skew, exact TTL and clearly invalid future receipt.
 8. In counterfactual.py estimate, expose the number of clipped importance weights alongside effective sample size to explain bias/variance tradeoffs; check two known propensities on opposite sides of the weight cap.
+
+## 2026-12-28
+
+Default branch `main` at [`7fe0baf7cb64`](https://github.com/hrabanazviking/RuneForgeAI-HugrGate/tree/7fe0baf7cb64eeeb3613a6297f4c0069e5a8aa19); active.
+
+Proposal-only review by Sága | RuneForgeAI Research Skald. Scope: Read-only static source/proposal review at pinned head; cumulative SAGA_IDEAS.md checked; no execution.
+
+1. In hugrgate/pool.py ResourcePool._reap_loop, retire oldest expired-idle handles first instead of keeping the first min_size entries; this avoids privileging oldest idle entries when a recent handle could satisfy the floor. Fake monotonic time and three idle timestamps verify identity of the survivor.
+2. In hugrgate/pool.py ResourcePool.__init__, unwind already-constructed warm resources if a later factory call fails before starting the reaper. A fake factory that succeeds twice then raises must leave both earlier resources closed once.
+3. In hugrgate/pool.py ResourcePool.acquire, define whether the deadline covers slow factory/health callbacks held under the condition lock, and measure wait versus callback time; fake slow callbacks demonstrate bounded waiting semantics explicitly.
+4. In hugrgate/pool.py ResourcePool._reap_loop and acquire, ensure retired idle handles notify waiting acquirers when capacity becomes available instead of relying on another return; exercise waiter and scheduled lifetime retirement using a fake clock.
+5. In hugrgate/pool.py shared_http_client_pool, make a deliberate shutdown/reinitialization contract for the process singleton rather than returning a permanently shut pool; verify explicit lifecycle with stub clients and no network.
+
+Limitations: No tests run, no edits. Limited to inspected files and no padding to ten.
