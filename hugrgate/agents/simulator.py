@@ -177,6 +177,8 @@ class AgentSimulator:
 
         Each entry: ``{"ticket", "from", "to", "intent"}``.
         ``faults`` run before each step (chaos hooks).
+        Only an explicit ``COMPLETE`` verdict counts as success;
+        unsupported return values count as failures.
         """
         if seed is not None and (isinstance(seed, bool)
                                  or not isinstance(seed, int)):
@@ -211,9 +213,13 @@ class AgentSimulator:
                              caller=caller, intent=intent,
                              step_index=i, rng=rng)
             verdict = behavior(ctx)
-            if verdict == FAIL:
-                counts["failures"] += 1
-                tally(callee, "failures")
+            # Compare actual string payloads rather than invoking arbitrary
+            # equality methods on malformed results (including str subclasses).
+            verdict = (str.__str__(verdict)
+                       if issubclass(type(verdict), str) else FAIL)
+            if verdict == COMPLETE:  # slow adds latency flavor only
+                counts["successes"] += 1
+                tally(callee, "successes")
                 self._breaker.return_to(ticket_id)
             elif verdict == LOOP:
                 try:
@@ -231,9 +237,9 @@ class AgentSimulator:
                     counts["runaways"] += 1
                     tally(callee, "runaways")
                 self._breaker.return_to(ticket_id)
-            else:  # COMPLETE (slow adds latency flavor only)
-                counts["successes"] += 1
-                tally(callee, "successes")
+            else:  # FAIL or an unsupported verdict
+                counts["failures"] += 1
+                tally(callee, "failures")
                 self._breaker.return_to(ticket_id)
         return SimulationReport(
             steps=len(script),

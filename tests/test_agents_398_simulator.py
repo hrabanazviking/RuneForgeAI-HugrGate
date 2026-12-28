@@ -109,3 +109,61 @@ def test_empty_script():
     assert set(BEHAVIORS) == {"honest", "slow", "faulty", "looping",
                               "escalating"}
     assert isinstance(sim.bus, EventBus)
+
+
+class _LooksComplete:
+    """A non-string result cannot become a verdict via loose equality."""
+
+    def __eq__(self, other):
+        return other == "complete"
+
+
+class _LooksCompleteString(str):
+    def __eq__(self, other):
+        return other == "complete"
+
+
+class _BadEquality:
+    def __eq__(self, other):
+        raise TypeError("not comparable to a verdict")
+
+
+@pytest.mark.parametrize("bad", [None, "", "done", "COMPLETE", object(),
+                                  _LooksComplete(), _BadEquality(),
+                                  _LooksCompleteString("done")])
+def test_malformed_verdict_is_failure_and_returns_to_caller(bad):
+    sim = _sim()
+    sim.add_agent("custom", lambda ctx: bad)
+    # Reuse the same ticket: the invalid result still has to unwind the
+    # callee so the original caller can legitimately delegate again.
+    report = sim.run([_step("t1", "boss", "custom"),
+                      _step("t1", "boss", "worker")], seed=8)
+    assert report.steps == 2
+    assert report.successes == 1
+    assert report.failures == 1
+    assert report.success_rate == 0.5
+    assert report.per_agent == {"custom": {"failures": 1},
+                                "worker": {"successes": 1}}
+    assert report.loops_detected == report.runaways == report.escalations == 0
+
+
+def test_explicit_completion_and_slow_behavior_replay():
+    script = [_step("t1", "boss", name) for name in
+              ("custom", "slow", "random", "random", "flake", "unknown")]
+
+    def replay():
+        sim = _sim()
+        sim.add_agent("custom", lambda ctx: "complete")
+        sim.add_agent("slow", "slow")
+        sim.add_agent("random", lambda ctx: ctx.rng.choice(("complete", "fail")))
+        return sim.run(script, seed=42)
+
+    rep = replay()
+    assert rep == replay()
+    assert rep.seed == 42
+    assert rep.successes == 5 and rep.failures == 1
+    assert rep.per_agent == {"custom": {"successes": 1},
+                             "slow": {"successes": 1},
+                             "random": {"successes": 2},
+                             "flake": {"failures": 1},
+                             "unknown": {"successes": 1}}
