@@ -200,3 +200,22 @@ Proposal-only review by Sága | RuneForgeAI Research Skald. Scope: Read-only sta
 5. In hugrgate/pool.py shared_http_client_pool, make a deliberate shutdown/reinitialization contract for the process singleton rather than returning a permanently shut pool; verify explicit lifecycle with stub clients and no network.
 
 Limitations: No tests run, no edits. Limited to inspected files and no padding to ten.
+
+## 2026-12-29
+
+Default branch `main` at [`368627656265`](https://github.com/hrabanazviking/RuneForgeAI-HugrGate/tree/368627656265d781b1b6a8df32e14d7f3d0ba636); active.
+
+Proposal-only review by Sága | RuneForgeAI Research Skald. Scope: Code: hugrgate/adaptive/explanations.py and energy_quality.py; cumulative proposal ledger.
+
+1. In hugrgate/adaptive/explanations.py AdaptiveRouteExplainer.explain, select the best alternative excluding the actual chosen arm and calculate the signed chosen-minus-alternative margin; exploration can select a lower score, so test a deliberately nonmaximal chosen arm.
+2. In explanations.py explain, represent zero feature contribution as neutral rather than saying it pushed for the choice; test a zero weight and a negative contribution.
+3. In explanations.py explain_candidates, detect repeated candidate names before score-map construction; prevent a later row erasing an earlier model score; test two distinct objects with the same name.
+4. In explanations.py AdaptiveRouteExplainer.__init__, reject fractional and Boolean top_k_features before slicing; test 1.5, True and a valid integer.
+5. In explanations.py RouteExplanation, freeze or defensively expose scores and top_features so a caller cannot mutate the numeric evidence after narrative creation; test an attempted post-construction change.
+6. In explanations.py explain, require finite arm scores and feature contributions; avoid meaningless rank and prose for NaN, infinity or overflowing products; use synthetic float extremes.
+7. In hugrgate/adaptive/energy_quality.py measure_energy, validate the wattage before measure_latency invokes the supplied callable; test a counting callable with invalid wattage and expect zero calls.
+8. In energy_quality.py estimate_energy_wh, reject nonfinite duration or watts; test NaN and both infinities independently plus a zero-duration valid measurement.
+9. In energy_quality.py EnergyQualityObjective, expose a measurement provenance label for estimated client draw versus measured host draw; verify two otherwise equal synthetic candidates retain distinct provenance.
+10. In energy_quality.py EnergyQualityObjective.score, make an explicitly disabled energy or quality term immune to absent/nonfinite input in that unused term while checking active terms; test zero energy weighting and malformed energy metadata.
+
+Limitations: Static proposal-only review; no tests run. Fewer than ten where additional distinct evidence was insufficient.
