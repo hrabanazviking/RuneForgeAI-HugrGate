@@ -219,3 +219,44 @@ Proposal-only review by Sága | RuneForgeAI Research Skald. Scope: Code: hugrgat
 10. In energy_quality.py EnergyQualityObjective.score, make an explicitly disabled energy or quality term immune to absent/nonfinite input in that unused term while checking active terms; test zero energy weighting and malformed energy metadata.
 
 Limitations: Static proposal-only review; no tests run. Fewer than ten where additional distinct evidence was insufficient.
+
+
+## 2026-12-30
+
+Default branch `main` at [`84e7afccf13e`](https://github.com/hrabanazviking/RuneForgeAI-HugrGate/tree/84e7afccf13ef79ef5e4ed25a8370b17b27e7db7); public, active.
+
+Proposal-only review by Sága | RuneForgeAI Research Skald. Scope: Static pinned-source review of hugrgate/adaptive/coldstart.py; delayed.py; README and cumulative dated SAGA_IDEAS.md compared including December 29. No execution. Second sample: hugrgate/pool.py. Compared prior ledger for these symbols.
+
+1. **coldstart.py seed_bandit** — Clarify uniform feature seeding versus bias-first wording; offer declared bias index only when feature schema names it.
+   - Payoff: Avoid contradictory initial policy.
+   - Check: Compare uniform and bias-index vectors on a synthetic 3-feature adapter.
+2. **coldstart.py recommend** — Record selected cold-arm score and graduation threshold in an optional decision receipt.
+   - Payoff: Explain why incumbents were temporarily skipped.
+   - Check: Check one cold arm competing with a high-mean incumbent.
+3. **delayed.py __init__** — Require finite positive ttl_s and non-Boolean integer max_pending before allocating queue.
+   - Payoff: Prevent invalid queue limits.
+   - Check: Check NaN, infinity, fractional capacity, and valid one.
+4. **delayed.py ingest** — Resolve documentation claim of automatic drain versus current individual lookup: expose a bounded auto-drain option with explicit cost.
+   - Payoff: Predictable work per label.
+   - Check: Insert early label A, then telemetry A and label B; compare configured modes.
+5. **delayed.py drain** — Make outcome application receipt independent of mutable event object's labeled flag after callback.
+   - Payoff: Avoid double-count of an applied label as stale.
+   - Check: Use fake store whose record_outcome mutates the event in place.
+6. **hugrgate/pool.py ResourcePool._build** — Reject None factory results as a typed construction failure before increasing live capacity, since idle retrieval uses None as empty marker.
+   - Payoff: Keep live accounting consistent.
+   - Check: Stub None factory then valid resource.
+7. **hugrgate/pool.py ResourcePool._build** — Define distinct resource identity requirement; detect factory returning an already-live object.
+   - Payoff: Prevent duplicate handle ownership and born timestamp replacement.
+   - Check: Factory returns identical object twice.
+8. **hugrgate/pool.py ResourcePool._close** — Track close-callback failure count independently of logical retirement.
+   - Payoff: Report logical removal without claiming destructor success.
+   - Check: Fake close throwing and verify live decremented plus failure count.
+9. **hugrgate/pool.py ResourcePool.stats** — Expose checked-out count derived under lock and maximum observed checkout count.
+   - Payoff: Aid capacity planning without new shared mutable counters where derivable.
+   - Check: Two checkouts one release then shutdown.
+10. **hugrgate/pool.py ResourcePool._checkin** — Retire over-lifetime checked-out resource on return rather than retaining until next take/reap.
+   - Payoff: Shorten expired resource retention.
+   - Check: Fake clock checkout older than max lifetime then release.
+
+Coverage note: Ten qualifying proposals; bounded sample, no execution.
+
