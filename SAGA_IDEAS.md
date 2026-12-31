@@ -260,3 +260,25 @@ Proposal-only review by Sága | RuneForgeAI Research Skald. Scope: Static pinned
 
 Coverage note: Ten qualifying proposals; bounded sample, no execution.
 
+
+
+## 2026-12-31
+
+Default branch `main` at [`498febfbc1b8`](https://github.com/hrabanazviking/RuneForgeAI-HugrGate/tree/498febfbc1b8a32915541c1be6f81ffac0de1f1b); public, active.
+
+Proposal-only review by Sága | RuneForgeAI Research Skald. Scope: bounded pinned-source sample and cumulative idea-ledger comparison. No execution.
+
+1. **hugrgate/pool.py ResourcePool._take_idle** — Use one captured monotonic timestamp for a single scan
+   - Payoff: Consistent lifetime boundaries
+   - Check: Fixture with two resources spanning expiry
+2. **hugrgate/pool.py ResourcePool._reap_loop** — Add explicit reaper termination receipt to shutdown diagnostics
+   - Payoff: Distinguishes requested shutdown from completed worker exit
+   - Check: Stub delayed reaper
+3. **hugrgate/adaptive/energy_quality.py EnergyQualityObjective.__init__** — Reject nonfinite quality/energy weights and scale before creating objective
+   - Payoff: Keeps route scores comparable
+   - Check: NaN and infinity in each constructor field
+4. **hugrgate/adaptive/energy_quality.py EnergyMeasurement.to_dict** — Record power-model units and whether client-only power is included
+   - Payoff: Prevents misreading remote estimate as datacenter consumption
+   - Check: Compare local and client-only receipt
+
+Coverage note: 4 qualifying public proposals; bounded sample, no code changes or tests executed.
