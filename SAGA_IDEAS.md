@@ -282,3 +282,43 @@ Proposal-only review by Sága | RuneForgeAI Research Skald. Scope: bounded pinne
    - Check: Compare local and client-only receipt
 
 Coverage note: 4 qualifying public proposals; bounded sample, no code changes or tests executed.
+
+
+## 2027-01-01
+
+Default branch `main` at [`34f3776f7a66`](https://github.com/hrabanazviking/RuneForgeAI-HugrGate/tree/34f3776f7a6679f8a126ea6d51ca8a155957133d); public, active.
+
+Proposal-only review by Sága | RuneForgeAI Research Skald. Scope: bounded pinned-source sample and cumulative idea-ledger comparison. No execution.
+
+1. **hugrgate/pool.py ResourcePool.__init__** — Warm-up rollback: Cleanly retire resources already constructed if later warm-up fails; do not start reaper.
+   - Payoff: Avoids leaks on startup failure.
+   - Check: Fake second factory call fails; first resource closes once..
+2. **hugrgate/pool.py PooledHandle** — Context-manager ownership tests: Exercise explicit discard before exiting context and exceptional exit after discard.
+   - Payoff: Keeps idempotent lifecycle clear.
+   - Check: Counting fake pool receives one discard and no checkin..
+3. **hugrgate/errors.py HugrGateError.__init_subclass__** — Registry collision detection: Reject duplicate declared error codes when registering concrete subclasses rather than silently replacing a type.
+   - Payoff: Makes taxonomy extensions predictable.
+   - Check: Two toy subclasses declare same code and the second is refused..
+4. **hugrgate/errors.py HugrGateError.from_dict** — Forward-compatible error identity: Preserve unknown remote code in separate metadata while retaining base fallback class.
+   - Payoff: Makes version drift diagnosable.
+   - Check: Unrecognized synthetic code and existing known code roundtrip..
+5. **hugrgate/errors.py HugrGateError.from_dict** — Malformed details normalization: Define a typed decoding result for non-mapping details and non-string message instead of raw Python constructor errors.
+   - Payoff: Stable interoperability.
+   - Check: Toy payload with list details and integer message..
+6. **hugrgate/errors.py HugrGateError.to_dict** — Detached diagnostic snapshots: Deep-copy JSON-compatible nested context at wire boundary.
+   - Payoff: Prevents later mutation changing a recorded receipt.
+   - Check: Mutate original nested list after serialization..
+7. **hugrgate/errors.py HugrGateError.from_dict** — Remote retry advice representation: Record remote retry advice separately from local class recoverability, never silently adopt it.
+   - Payoff: Preserves version provenance and local semantics.
+   - Check: Known non-recoverable class receives foreign recoverable flag..
+8. **tests/test_errors.py ALL_ERRORS** — Discovery completeness: Compare manually enumerated classes with registered concrete taxonomy at test time.
+   - Payoff: Detects omitted new types.
+   - Check: Add a toy new class and assert list discrepancy..
+9. **tests/test_errors.py ALL_ERRORS** — Stable taxonomy release manifest: Generate a versioned golden fixture of code/recoverable pairs and require explicit review of changes.
+   - Payoff: Makes wire compatibility visible.
+   - Check: Compare two toy releases with changed code..
+10. **hugrgate/errors.py HugrGateError** — Empty message roundtrip: Add contract test for default and explicit empty message without changing base exception string style.
+   - Payoff: Prevents display special cases drifting.
+   - Check: Parameterize default and empty string..
+
+Coverage note: 10 qualifying public proposals; bounded sample, no code changes or tests executed.
