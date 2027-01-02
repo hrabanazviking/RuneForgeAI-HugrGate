@@ -322,3 +322,40 @@ Proposal-only review by Sága | RuneForgeAI Research Skald. Scope: bounded pinne
    - Check: Parameterize default and empty string..
 
 Coverage note: 10 qualifying public proposals; bounded sample, no code changes or tests executed.
+
+
+## 2027-01-02
+
+Default branch `main` at [`00a841b66969`](https://github.com/hrabanazviking/RuneForgeAI-HugrGate/tree/00a841b66969b910222fcf84235c192179d6895f); public, active.
+
+Proposal-only review by Sága | RuneForgeAI Research Skald. Scope: bounded pinned-source sample and cumulative idea-ledger comparison. No execution.
+
+1. **hugrgate/pool.py ResourcePool.acquire** — Acquisition wait histogram: Capture wait duration separately from resource construction duration.
+   - Payoff: Distinguishes contention from slow factory work.
+   - Check: Mock elapsed intervals for wait and build.
+2. **hugrgate/adaptive/energy_quality.py estimate_energy_wh** — Estimated energy calibration range: Allow model report to express uncertainty in assumed average power separately from measured latency.
+   - Payoff: Honest interval for energy projections.
+   - Check: Compute interval from synthetic low/high assumptions and fixed latency.
+3. **hugrgate/adaptive/latency_quality.py LatencyMeasurement.to_dict** — Quantile convention metadata: Identify order-statistic convention version in receipt independently of the measured p95 number.
+   - Payoff: Makes reports comparable when percentile algorithm evolves.
+   - Check: Serialize two toy algorithm identifiers and check labeling.
+4. **hugrgate/adaptive/latency_quality.py measure_latency** — Warmup and measured separation: Allow optional explicitly counted warmup excluded from measured latency sample count.
+   - Payoff: Separates cold setup from repeated request performance.
+   - Check: Mock callback counter verifies warmup+measurement call counts.
+5. **hugrgate/adaptive/latency_quality.py measure_latency** — Raw sample artifact option: Allow caller to request bounded raw timing sample vector with aggregate receipt.
+   - Payoff: Supports independent distribution verification.
+   - Check: Fixture recomputes mean and extrema from recorded vector.
+6. **hugrgate/adaptive/latency_quality.py compare_to_baseline** — Baseline provenance comparison: Support baseline measurement receipt including matching condition IDs alongside legacy scalar argument.
+   - Payoff: Makes unlike workload comparisons visibly invalid or caveated.
+   - Check: Compare same and different synthetic condition IDs.
+7. **hugrgate/adaptive/cost_quality.py RouteObjective.rank** — Stable tie fixture: Add ordering fixture with equal scores from distinct candidates and nonmonotonic input order.
+   - Payoff: Preserves documented stable ties.
+   - Check: Check expected order before and after unrelated candidate insertion.
+8. **hugrgate/adaptive/cost_quality.py CostQualityObjective.score** — Score decomposition display: Return optional separate quality contribution and scaled penalty for read-only explanation.
+   - Payoff: Helps users tune weights without guessing.
+   - Check: Verify components recombine to score for three toy candidates.
+9. **hugrgate/adaptive/cost_quality.py CostQualityObjective.max_affordable_quality_loss** — Tolerable quality trade naming: Clarify break-even quality gain interpretation and zero-quality-weight case independently of absolute loss.
+   - Payoff: Prevents confusing acceptable loss with required gain.
+   - Check: Fixture compares two candidates exactly at and above break-even.
+
+Coverage note: 9 qualifying public proposals; bounded sample, no code changes or tests executed.
